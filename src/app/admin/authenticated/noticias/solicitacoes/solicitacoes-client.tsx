@@ -52,6 +52,7 @@ type Solicitacao = {
     cor: string | null;
   }[];
   imagem: string | null;
+  imagens: string[];
   imagemAntiga: string | null;
   solicitanteId: string;
   solicitanteNome: string;
@@ -143,6 +144,8 @@ export default function NoticiasSolicitacoesClient({
 
   const isMessageNews =
     userRoles.includes("MESSAGENEWS");
+  const isNewsAdmin =
+    userRoles.includes("NEWSADMIN");
 
   const isNewsOnly =
     userRoles.includes("NEWSONLY");
@@ -150,12 +153,14 @@ export default function NoticiasSolicitacoesClient({
   const podeRevisar =
     isOwner ||
     isAdmin ||
+    isNewsAdmin ||
     isMessageNews;
 
   const isOnlyNews =
     isNewsOnly &&
     !isOwner &&
     !isAdmin &&
+    !isNewsAdmin &&
     !isMessageNews;
 
   const listaFiltrada =
@@ -308,103 +313,45 @@ export default function NoticiasSolicitacoesClient({
         );
       }
 
-      if (
-        solicitacao.status === "PENDENTE" ||
-        solicitacao.status === "RECUSADO"
-      ) {
-        if (solicitacao.imagemAntiga) {
-          return (
-            <div className="w-full sm:w-24 h-28 sm:h-24 rounded-xl bg-gray-50 dark:bg-neutral-950 border border-gray-200 dark:border-neutral-800 overflow-hidden">
-              <img
-                src={imagemUrl(
-                  solicitacao.imagemAntiga,
-                )}
-                alt={
-                  solicitacao.titulo ??
-                  "Imagem da notícia excluída"
-                }
-                className="w-full h-full object-cover"
-              />
-            </div>
-          );
-        }
-
-        return (
-          <p className="text-[10px] text-gray-400 flex items-center gap-1">
-            <ImageIcon className="w-3 h-3" />
-            Sem imagem
-          </p>
-        );
-      }
-
+    } else if (solicitacao.status === "APROVADO") {
       return (
         <p className="text-[10px] text-gray-400 flex items-center gap-1">
           <ImageIcon className="w-3 h-3" />
-          Imagem não disponível
+          Imagens movidas para a notícia
         </p>
       );
     }
 
-    if (
-      solicitacao.tipo === "CREATE" ||
-      solicitacao.tipo === "UPDATE"
-    ) {
-      if (solicitacao.status === "APROVADO") {
-        return (
-          <p className="text-[10px] text-gray-400 flex items-center gap-1">
-            <ImageIcon className="w-3 h-3" />
-            Imagem movida para a notícia
-          </p>
-        );
-      }
+    const imageKeys = solicitacao.imagens.length > 0
+      ? solicitacao.imagens
+      : [solicitacao.imagem, solicitacao.imagemAntiga]
+          .filter((filename): filename is string => Boolean(filename));
 
-      if (
-        solicitacao.status === "PENDENTE" ||
-        solicitacao.status === "RECUSADO"
-      ) {
-        if (solicitacao.imagem) {
-          return (
-            <div className="w-full sm:w-24 h-28 sm:h-24 rounded-xl bg-gray-50 dark:bg-neutral-950 border border-gray-150 dark:border-neutral-800 shrink-0 overflow-hidden flex items-center justify-center">
-              <img
-                src={imagemUrl(
-                  solicitacao.imagem,
-                )}
-                alt={
-                  solicitacao.titulo ??
-                  "Imagem da solicitação"
-                }
-                className="w-full h-full object-cover"
-              />
-            </div>
-          );
-        }
-
-        if (solicitacao.tipo === "UPDATE") {
-          return (
-            <p className="text-[10px] text-gray-400 flex items-center gap-1">
-              <ImageIcon className="w-3 h-3" />
-              Mantém a imagem atual
-            </p>
-          );
-        }
-
-        return (
-          <p className="text-[10px] text-gray-400 flex items-center gap-1">
-            <ImageIcon className="w-3 h-3" />
-            Sem imagem
-          </p>
-        );
-      }
-
+    if (imageKeys.length === 0) {
       return (
         <p className="text-[10px] text-gray-400 flex items-center gap-1">
           <ImageIcon className="w-3 h-3" />
-          Imagem não disponível
+          Sem imagem
         </p>
       );
     }
 
-    return null;
+    return (
+      <div className="grid w-full max-w-sm grid-cols-2 gap-2">
+        {imageKeys.map((filename, index) => (
+          <div
+            key={filename}
+            className="aspect-video overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800"
+          >
+            <img
+              src={imagemUrl(filename)}
+              alt={`${solicitacao.titulo ?? "Solicitação"} - imagem ${index + 1}`}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (

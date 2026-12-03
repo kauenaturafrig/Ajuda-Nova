@@ -1,10 +1,11 @@
 //src/app/admin/api/noticias/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { rm } from "fs/promises";
-import fs from "fs/promises";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getStoredImageKeys,
+  removeUploadedImages,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasApiRole,
@@ -18,35 +19,6 @@ const noCacheHeaders = {
   Pragma: "no-cache",
   Expires: "0",
 };
-
-function getUploadDirectory() {
-  return path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    "noticias",
-  );
-}
-
-async function apagarArquivo(
-  nome?: string | null,
-) {
-  if (!nome) {
-    return;
-  }
-
-  const filePath = path.join(
-    getUploadDirectory(),
-    nome,
-  );
-
-  try {
-    await fs.access(filePath);
-    await rm(filePath);
-  } catch {
-    // Arquivo já inexistente.
-  }
-}
 
 export async function DELETE(
   req: NextRequest,
@@ -68,13 +40,14 @@ export async function DELETE(
 
     const canDelete =
       hasApiRole(user, "OWNER") ||
+      hasApiRole(user, "NEWSADMIN") ||
       hasApiRole(user, "MESSAGENEWS");
 
     if (!canDelete) {
       return NextResponse.json(
         {
           error:
-            "Apenas OWNER ou MESSAGENEWS podem excluir notícias diretamente.",
+            "Apenas OWNER, NEWSADMIN ou MESSAGENEWS podem excluir notícias diretamente.",
         },
         { status: 403 },
       );
@@ -125,12 +98,19 @@ export async function DELETE(
           titulo: noticia.titulo,
           conteudo: noticia.conteudo,
           imagem: noticia.imagem,
+          imagens: getStoredImageKeys(
+            noticia.imagens,
+            noticia.imagem,
+          ),
           categoriaIds: noticia.categorias.map((categoria) => categoria.id),
         },
       },
     });
 
-    await apagarArquivo(noticia.imagem);
+    await removeUploadedImages(
+      getStoredImageKeys(noticia.imagens, noticia.imagem),
+      "noticias",
+    );
 
     await prisma.noticia.delete({
       where: {

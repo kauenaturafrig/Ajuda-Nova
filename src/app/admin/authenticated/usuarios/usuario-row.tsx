@@ -47,10 +47,22 @@ export const roleOptions: {
     badge: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30",
   },
   {
+    value: "MESSAGEADMIN",
+    label: "Gerenciar Recados da Unidade",
+    desc: "Publica e gerencia recados somente da própria unidade",
+    badge: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/10 dark:text-orange-300 dark:border-orange-500/30",
+  },
+  {
     value: "NEWSONLY",
     label: "Apenas Notícias",
     desc: "Solicita notícias para aprovação",
     badge: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30",
+  },
+  {
+    value: "NEWSADMIN",
+    label: "Gerenciar Notícias",
+    desc: "Publica e gerencia notícias",
+    badge: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-500/10 dark:text-sky-300 dark:border-sky-500/30",
   },
   {
     value: "MESSAGENEWS",

@@ -1,10 +1,15 @@
 //src/app/admin/api/noticias/solicitacoes/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { mkdir, writeFile } from "fs/promises";
-import crypto from "crypto";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getRetainedImageKeys,
+  getStoredImageKeys,
+  getUploadedImages,
+  removeUploadedImages,
+  saveUploadedImages,
+  validateImageCount,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasApiRole,
@@ -102,70 +107,6 @@ function parseUnidadeIds(
   }
 }
 
-function getUploadDirectory() {
-  return path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    "noticias",
-  );
-}
-
-async function salvarImagem(
-  file: File | null,
-) {
-  if (!file || file.size === 0) {
-    return null;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    throw new Error(
-      "O arquivo precisa ser uma imagem.",
-    );
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error(
-      "A imagem não pode ultrapassar 5 MB.",
-    );
-  }
-
-  const uploadDirectory =
-    getUploadDirectory();
-
-  await mkdir(uploadDirectory, {
-    recursive: true,
-  });
-
-  const extension =
-    file.name.split(".").pop()?.toLowerCase() ||
-    "jpg";
-
-  const safeExtension =
-    extension.replace(/[^a-z0-9]/gi, "") ||
-    "jpg";
-
-  const filename =
-    [
-      "noticia-solicitacao",
-      Date.now(),
-      crypto.randomUUID().slice(0, 8),
-    ].join("-") + `.${safeExtension}`;
-
-  const filePath = path.join(
-    uploadDirectory,
-    filename,
-  );
-
-  const buffer = Buffer.from(
-    await file.arrayBuffer(),
-  );
-
-  await writeFile(filePath, buffer);
-
-  return filename;
-}
-
 export async function GET(req: NextRequest) {
   try {
     const user = await getApiUser(req);
@@ -201,6 +142,7 @@ export async function GET(req: NextRequest) {
 
     const canSeeAll =
       hasApiRole(user, "OWNER") ||
+      hasApiRole(user, "NEWSADMIN") ||
       hasApiRole(user, "MESSAGENEWS");
 
     if (canSeeAll) {
@@ -256,7 +198,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  let uploadedImage: string | null = null;
+  let uploadedImages: string[] = [];
 
   try {
     const user = await getApiUser(req);
@@ -272,6 +214,7 @@ export async function POST(req: NextRequest) {
       hasApiRole(user, "NEWSONLY") &&
       !hasApiRole(user, "OWNER") &&
       !hasApiRole(user, "ADMIN") &&
+      !hasApiRole(user, "NEWSADMIN") &&
       !hasApiRole(user, "MESSAGENEWS");
 
     if (!isOnlyNewsRole) {
@@ -354,6 +297,7 @@ export async function POST(req: NextRequest) {
       titulo: string | null;
       conteudo: string | null;
       imagem: string | null;
+      imagens: unknown;
     } | null = null;
 
     if (tipo !== "CREATE" && noticiaId) {
@@ -367,6 +311,7 @@ export async function POST(req: NextRequest) {
             titulo: true,
             conteudo: true,
             imagem: true,
+            imagens: true,
           },
         });
 
@@ -411,11 +356,16 @@ export async function POST(req: NextRequest) {
     let conteudo: string | null = null;
     let imagem: string | null = null;
     let imagemAntiga: string | null = null;
+    let imagens: string[] = [];
 
     if (tipo === "DELETE" && noticiaExistente) {
       titulo = noticiaExistente.titulo;
       conteudo = noticiaExistente.conteudo;
       imagemAntiga = noticiaExistente.imagem;
+      imagens = getStoredImageKeys(
+        noticiaExistente.imagens,
+        noticiaExistente.imagem,
+      );
     }
 
     if (
@@ -446,18 +396,23 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const imageValue =
-        formData.get("imagem");
-
-      if (
-        imageValue instanceof File &&
-        imageValue.size > 0
-      ) {
-        uploadedImage =
-          await salvarImagem(imageValue);
-
-        imagem = uploadedImage;
-      }
+      const imagensAntigas =
+        tipo === "UPDATE" && noticiaExistente
+          ? getStoredImageKeys(
+              noticiaExistente.imagens,
+              noticiaExistente.imagem,
+            )
+          : [];
+      uploadedImages = await saveUploadedImages(
+        getUploadedImages(formData),
+        "noticias",
+      );
+      imagens = [
+        ...getRetainedImageKeys(formData, imagensAntigas),
+        ...uploadedImages,
+      ];
+      validateImageCount(imagens.length);
+      imagem = imagens[0] ?? null;
     }
 
     const solicitacao =
@@ -477,12 +432,15 @@ export async function POST(req: NextRequest) {
             categoriaIds: JSON.stringify(categoriaIds),
             imagem,
             imagemAntiga,
+            imagens,
+            imagensNovas: uploadedImages,
             solicitanteId: user.id,
             solicitanteNome:
               user.name || "Desconhecido",
           },
         },
       );
+    uploadedImages = [];
 
     return NextResponse.json(
       formatSolicitacao(solicitacao),
@@ -491,6 +449,10 @@ export async function POST(req: NextRequest) {
       },
     );
   } catch (error) {
+    if (uploadedImages.length > 0) {
+      await removeUploadedImages(uploadedImages, "noticias");
+    }
+
     console.error(
       "POST notícias/solicitações error:",
       error,

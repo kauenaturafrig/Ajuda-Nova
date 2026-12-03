@@ -217,6 +217,7 @@ model Noticia {
   titulo    String
   conteudo  String
   imagem    String?
+  imagens   Json     @default("[]")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -247,6 +248,7 @@ model Recado {
   titulo    String
   conteudo  String
   imagem    String?
+  imagens   Json     @default("[]")
   unidadeId Int
   unidade   Unidade  @relation("RecadoUnidadePrincipal", fields: [unidadeId], references: [id])
   createdAt DateTime @default(now())
@@ -362,12 +364,15 @@ model SolicitacaoGerenciamento {
   unidadeId Int?
   unidade   Unidade? @relation(fields: [unidadeId], references: [id], onDelete: SetNull)
 
-  unidadeIds String?
+  unidadeIds   String?
+  categoriaIds String?
 
   titulo       String?
   conteudo     String?
   imagem       String?
   imagemAntiga String?
+  imagens      Json?
+  imagensNovas Json?
   motivoRecusa String?
 
   solicitanteId   String

@@ -57,7 +57,9 @@ export default async function Authenticated() {
   const isOwner = roles.includes("OWNER");
   const isAdmin = roles.includes("ADMIN");
   const isNewsOnly = roles.includes("NEWSONLY");
+  const isNewsAdmin = roles.includes("NEWSADMIN");
   const isMessageOnly = roles.includes("MESSAGEONLY");
+  const isMessageAdmin = roles.includes("MESSAGEADMIN");
   const isMessageNews = roles.includes("MESSAGENEWS");
   const isEvents = roles.includes("EVENTS");
   const isExtension = roles.includes("EXTENSION");
@@ -160,7 +162,7 @@ export default async function Authenticated() {
             )}
 
             {/* NOTÍCIAS */}
-            {(isOwner || isNewsOnly || isMessageNews) && (
+            {(isOwner || isNewsOnly || isNewsAdmin || isMessageNews) && (
               <Link
                 href="/admin/authenticated/noticias"
                 className="group relative flex flex-col items-center justify-center text-center h-56 bg-white dark:bg-neutral-900/40 rounded-2xl border border-gray-100 dark:border-neutral-800/80 shadow-sm p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-blue-600/50 hover:shadow-blue-600/5"
@@ -192,7 +194,7 @@ export default async function Authenticated() {
             )}
 
             {/* RECADOS */}
-            {(isOwner || isMessageOnly || isMessageNews) && (
+            {(isOwner || isMessageOnly || isMessageAdmin || isMessageNews) && (
               <Link
                 href="/admin/authenticated/recados"
                 className="group relative flex flex-col items-center justify-center text-center h-56 bg-white dark:bg-neutral-900/40 rounded-2xl border border-gray-100 dark:border-neutral-800/80 shadow-sm p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg hover:border-orange-500/50 hover:shadow-orange-500/5"
@@ -203,7 +205,7 @@ export default async function Authenticated() {
                   </span>
                 </div>
                 <h2 className="font-bold text-xl text-gray-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">Recados</h2>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 max-w-[200px]">{isOwner ? 'Painel de todas as unidades' : 'Restrito à minha unidade'}</p>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 max-w-[200px]">{isOwner || isMessageNews ? 'Painel de todas as unidades' : 'Restrito à minha unidade'}</p>
               </Link>
             )}
 

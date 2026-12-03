@@ -1,11 +1,12 @@
 // src/app/admin/api/recados/[id]/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { rm } from "fs/promises";
-import fs from "fs/promises";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getStoredImageKeys,
+  removeUploadedImages,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasAnyApiRole,
@@ -21,35 +22,6 @@ const noCacheHeaders = {
   Pragma: "no-cache",
   Expires: "0",
 };
-
-function getUploadDirectory() {
-  return path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    "recados",
-  );
-}
-
-async function apagarArquivo(
-  nome?: string | null,
-) {
-  if (!nome) {
-    return;
-  }
-
-  const filePath = path.join(
-    getUploadDirectory(),
-    nome,
-  );
-
-  try {
-    await fs.access(filePath);
-    await rm(filePath);
-  } catch {
-    // Arquivo inexistente.
-  }
-}
 
 export async function DELETE(
   req: NextRequest,
@@ -166,11 +138,18 @@ export async function DELETE(
           unidadeId: recado.unidadeId,
           unidadeIds: recadoUnitIds,
           imagem: recado.imagem,
+          imagens: getStoredImageKeys(
+            recado.imagens,
+            recado.imagem,
+          ),
         },
       },
     });
 
-    await apagarArquivo(recado.imagem);
+    await removeUploadedImages(
+      getStoredImageKeys(recado.imagens, recado.imagem),
+      "recados",
+    );
 
     await prisma.recado.delete({
       where: {

@@ -1,11 +1,12 @@
 // src/app/admin/api/recados/solicitacoes/[id]/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { rm } from "fs/promises";
-import fs from "fs/promises";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getStoredImageKeys,
+  removeUploadedImages,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasApiRole,
@@ -19,35 +20,6 @@ const noCacheHeaders = {
   Pragma: "no-cache",
   Expires: "0",
 };
-
-function getUploadDirectory() {
-  return path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    "recados",
-  );
-}
-
-async function apagarArquivo(
-  nome?: string | null,
-) {
-  if (!nome) {
-    return;
-  }
-
-  const filePath = path.join(
-    getUploadDirectory(),
-    nome,
-  );
-
-  try {
-    await fs.access(filePath);
-    await rm(filePath);
-  } catch {
-    // Arquivo inexistente.
-  }
-}
 
 async function logAudit(
   recadoId: number,
@@ -140,6 +112,7 @@ export async function PUT(
     const canReview =
       hasApiRole(user, "OWNER") ||
       hasApiRole(user, "ADMIN") ||
+      hasApiRole(user, "MESSAGEADMIN") ||
       hasApiRole(user, "MESSAGENEWS");
 
     if (!canReview) {
@@ -198,7 +171,8 @@ export async function PUT(
     }
 
     const adminOnlyUnit =
-      hasApiRole(user, "ADMIN") &&
+      (hasApiRole(user, "ADMIN") ||
+        hasApiRole(user, "MESSAGEADMIN")) &&
       !hasApiRole(user, "OWNER") &&
       !hasApiRole(user, "MESSAGENEWS");
 
@@ -237,11 +211,13 @@ export async function PUT(
         : null;
 
     if (action === "recusar") {
-      if (request.imagem) {
-        await apagarArquivo(
+      await removeUploadedImages(
+        getStoredImageKeys(
+          request.imagensNovas,
           request.imagem,
-        );
-      }
+        ),
+        "recados",
+      );
 
       const updated =
         await prisma.solicitacaoGerenciamento.update(
@@ -289,13 +265,18 @@ export async function PUT(
         );
       }
 
+      const imagens = getStoredImageKeys(
+        request.imagens,
+        request.imagem,
+      );
       const recado =
         await prisma.recado.create({
           data: {
             titulo: request.titulo,
             conteudo: request.conteudo,
             unidadeId: unitIds[0],
-            imagem: request.imagem,
+            imagem: imagens[0] ?? null,
+            imagens,
             unidades: {
               create: unitIds.map(
                 (unidadeId) => ({
@@ -322,7 +303,7 @@ export async function PUT(
           conteudo: request.conteudo,
           unidadeIds: unitIds,
           categoriaIds: categoryIds,
-          imagem: request.imagem,
+          imagens,
           origemSolicitacaoId:
             request.id,
           solicitadoPor:
@@ -372,12 +353,18 @@ export async function PUT(
         );
       }
 
-      let finalImage = recadoBefore.imagem;
-      if (request.imagem) {
-        finalImage = request.imagem;
-      } else if (request.imagemAntiga === "") {
-        finalImage = null;
-      }
+      const imagensAntigas = getStoredImageKeys(
+        recadoBefore.imagens,
+        recadoBefore.imagem,
+      );
+      const imagensFinais = Array.isArray(request.imagens)
+        ? getStoredImageKeys(request.imagens)
+        : request.imagem
+          ? [request.imagem]
+          : request.imagemAntiga === ""
+            ? []
+            : imagensAntigas;
+      const finalImage = imagensFinais[0] ?? null;
 
       const oldData = {
         titulo: recadoBefore.titulo,
@@ -387,6 +374,7 @@ export async function PUT(
           (item) => item.unidadeId,
         ),
         imagem: recadoBefore.imagem,
+        imagens: imagensAntigas,
         categoriaIds: recadoBefore.categorias.map(
           (categoria) => categoria.id,
         ),
@@ -401,6 +389,7 @@ export async function PUT(
           conteudo: request.conteudo,
           unidadeId: unitIds[0],
           imagem: finalImage,
+          imagens: imagensFinais,
           unidades: {
             deleteMany: {},
             create: unitIds.map(
@@ -420,9 +409,12 @@ export async function PUT(
         },
       });
 
-      if (recadoBefore.imagem !== finalImage) {
-        await apagarArquivo(recadoBefore.imagem);
-      }
+      await removeUploadedImages(
+        imagensAntigas.filter(
+          (filename) => !imagensFinais.includes(filename),
+        ),
+        "recados",
+      );
 
       await logAudit(
         recadoBefore.id,
@@ -435,7 +427,7 @@ export async function PUT(
           conteudo: request.conteudo,
           unidadeIds: unitIds,
           categoriaIds: categoryIds,
-          imagem: finalImage,
+          imagens: imagensFinais,
           origemSolicitacaoId:
             request.id,
           solicitadoPor:
@@ -459,9 +451,11 @@ export async function PUT(
         });
 
       if (recadoBefore) {
-        await apagarArquivo(
+        const imagensAntigas = getStoredImageKeys(
+          recadoBefore.imagens,
           recadoBefore.imagem,
         );
+        await removeUploadedImages(imagensAntigas, "recados");
 
         await logAudit(
           recadoBefore.id,
@@ -476,6 +470,7 @@ export async function PUT(
               (item) => item.unidadeId,
             ),
             imagem: recadoBefore.imagem,
+            imagens: imagensAntigas,
           },
           {
             origemSolicitacaoId:
@@ -599,11 +594,13 @@ export async function DELETE(
       );
     }
 
-    if (request.imagem) {
-      await apagarArquivo(
+    await removeUploadedImages(
+      getStoredImageKeys(
+        request.imagensNovas,
         request.imagem,
-      );
-    }
+      ),
+      "recados",
+    );
 
     await prisma.solicitacaoGerenciamento.update({
       where: {

@@ -4,12 +4,14 @@ export const PAGE_ROLES = {
   recados: [
     "OWNER",
     "MESSAGEONLY",
+    "MESSAGEADMIN",
     "MESSAGENEWS",
   ],
 
   noticias: [
     "OWNER",
     "NEWSONLY",
+    "NEWSADMIN",
     "MESSAGENEWS",
   ],
 

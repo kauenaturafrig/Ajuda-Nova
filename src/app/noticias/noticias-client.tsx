@@ -29,6 +29,7 @@ interface Noticia {
   titulo: string;
   conteudo: string;
   imagem: string | null | undefined;
+  imagens: string[];
   createdAt: Date;
   updatedAt?: Date;
   categorias: Categoria[];
@@ -82,12 +83,8 @@ function FilterRow({
   );
 }
 
-function getImagemUrl(noticia: Noticia) {
-  if (!noticia.imagem) return "";
-  const version = noticia.updatedAt
-    ? new Date(noticia.updatedAt).getTime()
-    : new Date(noticia.createdAt).getTime();
-  return `/admin/api/uploads/noticias/${noticia.imagem}?v=${version}`;
+function getImagemUrl(filename: string) {
+  return `/admin/api/uploads/noticias/${filename}`;
 }
 
 export default function NoticiasPublica({
@@ -285,7 +282,11 @@ export default function NoticiasPublica({
           ) : (
             <div className="space-y-4">
               {noticiasPagina.map((noticia) => {
-                const imagemUrl = getImagemUrl(noticia);
+                const imageKeys = noticia.imagens?.length
+                  ? noticia.imagens
+                  : noticia.imagem
+                    ? [noticia.imagem]
+                    : [];
                 const principal = noticia.categorias?.[0];
                 const data = new Date(noticia.createdAt);
                 const novo =
@@ -375,24 +376,31 @@ export default function NoticiasPublica({
                         </button>
                       )}
 
-                      {noticia.imagem && (
-                        <button
-                          type="button"
-                          onClick={() => abrirImagem(imagemUrl)}
-                          aria-label={`Ampliar imagem de ${noticia.titulo}`}
-                          className="relative mt-4 h-52 w-full overflow-hidden rounded-xl bg-gray-100 text-left dark:bg-neutral-800 sm:h-64"
-                        >
-                          <Image
-                            src={imagemUrl}
-                            alt={noticia.titulo}
-                            fill
-                            className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                            sizes="(max-width: 768px) 100vw, 900px"
-                          />
-                          <span className="absolute right-3 top-3 rounded-full bg-black/60 p-2 text-white">
-                            <Maximize2 className="h-4 w-4" />
-                          </span>
-                        </button>
+                      {imageKeys.length > 0 && (
+                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                          {imageKeys.map((filename, index) => (
+                            <button
+                              key={filename}
+                              type="button"
+                              onClick={() =>
+                                abrirImagem(getImagemUrl(filename))
+                              }
+                              aria-label={`Ampliar imagem ${index + 1} de ${noticia.titulo}`}
+                              className="group/image relative aspect-video overflow-hidden rounded-xl bg-gray-100 text-left dark:bg-neutral-800"
+                            >
+                              <Image
+                                src={getImagemUrl(filename)}
+                                alt={`${noticia.titulo} - imagem ${index + 1}`}
+                                fill
+                                className="object-cover transition-transform duration-300 group-hover/image:scale-[1.03]"
+                                sizes="(max-width: 768px) 50vw, 300px"
+                              />
+                              <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white">
+                                <Maximize2 className="h-3.5 w-3.5" />
+                              </span>
+                            </button>
+                          ))}
+                        </div>
                       )}
                     </div>
                   </article>

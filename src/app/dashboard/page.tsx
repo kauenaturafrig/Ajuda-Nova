@@ -4,6 +4,7 @@ export const revalidate = 0;
 import { prisma } from "@/src/lib/prisma";
 import { headers } from "next/headers";
 import { getUnidadeByIp } from "@/src/lib/getUnidadeByIp";
+import { getStoredImageKeys } from "@/src/lib/image-keys";
 import DashboardPage from "./dashboard-client";
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -40,6 +41,7 @@ export default async function Page() {
           titulo: true,
           conteudo: true,
           imagem: true,
+          imagens: true,
           createdAt: true,
           updatedAt: true,
           categorias: {
@@ -120,6 +122,7 @@ export default async function Page() {
         titulo: n.titulo,
         conteudo: n.conteudo,
         imagem: n.imagem,
+        imagens: getStoredImageKeys(n.imagens, n.imagem),
         createdAt: n.createdAt.toISOString(),
         updatedAt: n.updatedAt ? n.updatedAt.toISOString() : null,
         categorias: n.categorias,
@@ -129,6 +132,7 @@ export default async function Page() {
         titulo: r.titulo,
         conteudo: r.conteudo,
         imagem: r.imagem,
+        imagens: getStoredImageKeys(r.imagens, r.imagem),
         createdAt: r.createdAt.toISOString(),
         updatedAt: r.updatedAt.toISOString(),
         categorias: r.categorias,

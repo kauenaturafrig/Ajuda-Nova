@@ -21,6 +21,7 @@ type NoticiaItem = {
   titulo: string;
   conteudo: string;
   imagem?: string | null;
+  imagens?: string[];
   createdAt: Date | string;
   updatedAt?: Date | string | null;
   categorias: CategoriaItem[];
@@ -38,6 +39,7 @@ type RecadoItem = {
   titulo: string;
   conteudo: string;
   imagem?: string | null;
+  imagens?: string[];
   createdAt: Date | string;
   updatedAt?: Date | string | null;
   categorias: CategoriaItem[];

@@ -5,6 +5,7 @@ export const revalidate = 0;
 import { prisma } from "@/src/lib/prisma";
 import { headers } from "next/headers";
 import { getUnidadeByIp } from "@/src/lib/getUnidadeByIp";
+import { getStoredImageKeys } from "@/src/lib/image-keys";
 import { Megaphone, ShieldAlert } from "lucide-react";
 import RecadosClient from "./recados-client";
 
@@ -65,5 +66,13 @@ export default async function RecadosPage() {
     },
   });
 
-  return <RecadosClient initialRecados={recadosData} unidadeId={unidadeId} />;
+  return (
+    <RecadosClient
+      initialRecados={recadosData.map((recado) => ({
+        ...recado,
+        imagens: getStoredImageKeys(recado.imagens, recado.imagem),
+      }))}
+      unidadeId={unidadeId}
+    />
+  );
 }

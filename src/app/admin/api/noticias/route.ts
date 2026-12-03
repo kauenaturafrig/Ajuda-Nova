@@ -1,11 +1,15 @@
 //src/app/admin/api/noticias/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { mkdir, rm, writeFile } from "fs/promises";
-import fs from "fs/promises";
-import crypto from "crypto";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getRetainedImageKeys,
+  getStoredImageKeys,
+  getUploadedImages,
+  removeUploadedImages,
+  saveUploadedImages,
+  validateImageCount,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasAnyApiRole,
@@ -39,90 +43,6 @@ async function categoryIdsExist(categoryIds: number[]) {
   });
 
   return count === categoryIds.length;
-}
-
-function getUploadDirectory() {
-  return path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    "noticias",
-  );
-}
-
-async function apagarArquivo(
-  nome?: string | null,
-) {
-  if (!nome) {
-    return;
-  }
-
-  const filePath = path.join(
-    getUploadDirectory(),
-    nome,
-  );
-
-  try {
-    await fs.access(filePath);
-    await rm(filePath);
-  } catch {
-    // Arquivo já inexistente.
-  }
-}
-
-async function salvarImagem(
-  file: File | null,
-) {
-  if (!file || file.size === 0) {
-    return null;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    throw new Error(
-      "O arquivo precisa ser uma imagem.",
-    );
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error(
-      "A imagem não pode ultrapassar 5 MB.",
-    );
-  }
-
-  const uploadDirectory =
-    getUploadDirectory();
-
-  await mkdir(uploadDirectory, {
-    recursive: true,
-  });
-
-  const extension =
-    file.name.split(".").pop()?.toLowerCase() ||
-    "jpg";
-
-  const safeExtension =
-    extension.replace(/[^a-z0-9]/gi, "") ||
-    "jpg";
-
-  const filename =
-    [
-      "noticia",
-      Date.now(),
-      crypto.randomUUID().slice(0, 8),
-    ].join("-") + `.${safeExtension}`;
-
-  const filePath = path.join(
-    uploadDirectory,
-    filename,
-  );
-
-  const buffer = Buffer.from(
-    await file.arrayBuffer(),
-  );
-
-  await writeFile(filePath, buffer);
-
-  return filename;
 }
 
 async function logAudit(
@@ -199,7 +119,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  let uploadedImage: string | null = null;
+  let uploadedImages: string[] = [];
 
   try {
     const user = await getApiUser(req);
@@ -213,13 +133,14 @@ export async function POST(req: NextRequest) {
 
     const canCreate =
       hasApiRole(user, "OWNER") ||
+      hasApiRole(user, "NEWSADMIN") ||
       hasApiRole(user, "MESSAGENEWS");
 
     if (!canCreate) {
       return NextResponse.json(
         {
           error:
-            "Apenas OWNER ou MESSAGENEWS podem criar notícias diretamente.",
+            "Apenas OWNER, NEWSADMIN ou MESSAGENEWS podem criar notícias diretamente.",
         },
         { status: 403 },
       );
@@ -253,20 +174,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const imageValue =
-      formData.get("imagem");
-
-    if (imageValue instanceof File) {
-      uploadedImage =
-        await salvarImagem(imageValue);
-    }
+    uploadedImages = await saveUploadedImages(
+      getUploadedImages(formData),
+      "noticias",
+    );
 
     const noticia =
       await prisma.noticia.create({
         data: {
           titulo,
           conteudo,
-          imagem: uploadedImage,
+          imagem: uploadedImages[0] ?? null,
+          imagens: uploadedImages,
           categorias: {
             connect: categoriaIds.map((id) => ({ id })),
           },
@@ -278,6 +197,7 @@ export async function POST(req: NextRequest) {
           },
         },
       });
+    uploadedImages = [];
 
     await logAudit(
       noticia.id,
@@ -290,10 +210,10 @@ export async function POST(req: NextRequest) {
         titulo: noticia.titulo,
         conteudo: noticia.conteudo,
         imagem: noticia.imagem,
+        imagens: noticia.imagens,
         categoriaIds,
       },
     );
-
     return NextResponse.json(
       noticia,
       {
@@ -301,8 +221,8 @@ export async function POST(req: NextRequest) {
       },
     );
   } catch (error) {
-    if (uploadedImage) {
-      await apagarArquivo(uploadedImage);
+    if (uploadedImages.length > 0) {
+      await removeUploadedImages(uploadedImages, "noticias");
     }
 
     console.error(
@@ -323,7 +243,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  let uploadedImage: string | null = null;
+  let uploadedImages: string[] = [];
 
   try {
     const user = await getApiUser(req);
@@ -337,13 +257,14 @@ export async function PUT(req: NextRequest) {
 
     const canUpdate =
       hasApiRole(user, "OWNER") ||
+      hasApiRole(user, "NEWSADMIN") ||
       hasApiRole(user, "MESSAGENEWS");
 
     if (!canUpdate) {
       return NextResponse.json(
         {
           error:
-            "Apenas OWNER ou MESSAGENEWS podem editar notícias diretamente.",
+            "Apenas OWNER, NEWSADMIN ou MESSAGENEWS podem editar notícias diretamente.",
         },
         { status: 403 },
       );
@@ -406,24 +327,33 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    let imagem = noticiaAntes.imagem;
-    const removerImagem =
-      formData.get("removerImagem") === "true";
+    const imagensAntigas = getStoredImageKeys(
+      noticiaAntes.imagens,
+      noticiaAntes.imagem,
+    );
+    uploadedImages = await saveUploadedImages(
+      getUploadedImages(formData),
+      "noticias",
+    );
 
-    const imageValue =
-      formData.get("imagem");
+    const contractDefined =
+      formData.get("imagensMantidasDefinidas") === "true";
+    let imagens = contractDefined
+      ? getRetainedImageKeys(formData, imagensAntigas)
+      : imagensAntigas;
 
-    if (
-      imageValue instanceof File &&
-      imageValue.size > 0
+    if (!contractDefined && uploadedImages.length > 0) {
+      imagens = [];
+    } else if (
+      !contractDefined &&
+      formData.get("removerImagem") === "true"
     ) {
-      uploadedImage =
-        await salvarImagem(imageValue);
-
-      imagem = uploadedImage;
-    } else if (removerImagem) {
-      imagem = null;
+      imagens = [];
     }
+
+    imagens = [...imagens, ...uploadedImages];
+    validateImageCount(imagens.length);
+    const imagem = imagens[0] ?? null;
 
     const noticiaDepois =
       await prisma.noticia.update({
@@ -434,6 +364,7 @@ export async function PUT(req: NextRequest) {
           titulo,
           conteudo,
           imagem,
+          imagens,
           categorias: {
             set: categoriaIds.map((categoriaId) => ({
               id: categoriaId,
@@ -448,9 +379,11 @@ export async function PUT(req: NextRequest) {
         },
       });
 
-    if (noticiaAntes.imagem !== imagem) {
-      await apagarArquivo(noticiaAntes.imagem);
-    }
+    uploadedImages = [];
+    await removeUploadedImages(
+      imagensAntigas.filter((filename) => !imagens.includes(filename)),
+      "noticias",
+    );
 
     await logAudit(
       noticiaDepois.id,
@@ -461,12 +394,14 @@ export async function PUT(req: NextRequest) {
         titulo: noticiaAntes.titulo,
         conteudo: noticiaAntes.conteudo,
         imagem: noticiaAntes.imagem,
+        imagens: imagensAntigas,
         categoriaIds: noticiaAntes.categorias.map((categoria) => categoria.id),
       },
       {
         titulo: noticiaDepois.titulo,
         conteudo: noticiaDepois.conteudo,
         imagem: noticiaDepois.imagem,
+        imagens,
         categoriaIds,
       },
     );
@@ -478,8 +413,8 @@ export async function PUT(req: NextRequest) {
       },
     );
   } catch (error) {
-    if (uploadedImage) {
-      await apagarArquivo(uploadedImage);
+    if (uploadedImages.length > 0) {
+      await removeUploadedImages(uploadedImages, "noticias");
     }
 
     console.error(

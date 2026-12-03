@@ -1,11 +1,16 @@
 // src/app/admin/api/recados/solicitacoes/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { mkdir, writeFile } from "fs/promises";
-import crypto from "crypto";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getRetainedImageKeys,
+  getStoredImageKeys,
+  getUploadedImages,
+  removeUploadedImages,
+  saveUploadedImages,
+  validateImageCount,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasApiRole,
@@ -139,7 +144,10 @@ export async function GET(req: NextRequest) {
 
     if (canSeeAll) {
       // Pode visualizar todas as unidades.
-    } else if (hasApiRole(user, "ADMIN")) {
+    } else if (
+      hasApiRole(user, "ADMIN") ||
+      hasApiRole(user, "MESSAGEADMIN")
+    ) {
       if (user.unidadeId === null) {
         return NextResponse.json(
           {
@@ -206,7 +214,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  let uploadedImage: string | null = null;
+  let uploadedImages: string[] = [];
 
   try {
     const user = await getApiUser(req);
@@ -222,6 +230,7 @@ export async function POST(req: NextRequest) {
       hasApiRole(user, "MESSAGEONLY") &&
       !hasApiRole(user, "OWNER") &&
       !hasApiRole(user, "ADMIN") &&
+      !hasApiRole(user, "MESSAGEADMIN") &&
       !hasApiRole(user, "MESSAGENEWS");
 
     if (!isOnlyMessageRole) {
@@ -304,6 +313,7 @@ export async function POST(req: NextRequest) {
       titulo: string | null;
       conteudo: string | null;
       imagem: string | null;
+      imagens: unknown;
       unidadeId: number;
       unidades: { unidadeId: number }[];
     } | null = null;
@@ -380,11 +390,16 @@ export async function POST(req: NextRequest) {
     let content: string | null = null;
     let image: string | null = null;
     let oldImage: string | null = null;
+    let images: string[] = [];
 
     if (type === "DELETE" && existingRecado) {
       title = existingRecado.titulo;
       content = existingRecado.conteudo;
       oldImage = existingRecado.imagem;
+      images = getStoredImageKeys(
+        existingRecado.imagens,
+        existingRecado.imagem,
+      );
     }
 
     if (
@@ -415,85 +430,23 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const imageValue =
-        formData.get("imagem");
-
-      if (
-        imageValue instanceof File &&
-        imageValue.size > 0
-      ) {
-        if (
-          !imageValue.type.startsWith("image/")
-        ) {
-          return NextResponse.json(
-            {
-              error:
-                "O arquivo precisa ser uma imagem.",
-            },
-            { status: 400 },
-          );
-        }
-
-        if (
-          imageValue.size > 5 * 1024 * 1024
-        ) {
-          return NextResponse.json(
-            {
-              error:
-                "A imagem não pode ultrapassar 5 MB.",
-            },
-            { status: 400 },
-          );
-        }
-
-        const uploadDirectory = path.join(
-          process.cwd(),
-          "storage",
-          "uploads",
-          "recados",
-        );
-
-        await mkdir(uploadDirectory, {
-          recursive: true,
-        });
-
-        const extension =
-          imageValue.name
-            .split(".")
-            .pop()
-            ?.toLowerCase() || "jpg";
-
-        const safeExtension =
-          extension.replace(
-            /[^a-z0-9]/gi,
-            "",
-          ) || "jpg";
-
-        const filename =
-          [
-            "recado-solicitacao",
-            Date.now(),
-            crypto
-              .randomUUID()
-              .slice(0, 8),
-          ].join("-") +
-          `.${safeExtension}`;
-
-        const buffer = Buffer.from(
-          await imageValue.arrayBuffer(),
-        );
-
-        await writeFile(
-          path.join(
-            uploadDirectory,
-            filename,
-          ),
-          buffer,
-        );
-
-        uploadedImage = filename;
-        image = filename;
-      }
+      const existingImages =
+        type === "UPDATE" && existingRecado
+          ? getStoredImageKeys(
+              existingRecado.imagens,
+              existingRecado.imagem,
+            )
+          : [];
+      uploadedImages = await saveUploadedImages(
+        getUploadedImages(formData),
+        "recados",
+      );
+      images = [
+        ...getRetainedImageKeys(formData, existingImages),
+        ...uploadedImages,
+      ];
+      validateImageCount(images.length);
+      image = images[0] ?? null;
     }
 
     const request =
@@ -516,12 +469,15 @@ export async function POST(req: NextRequest) {
             categoriaIds: JSON.stringify(categoryIds),
             imagem: image,
             imagemAntiga: oldImage,
+            imagens: images,
+            imagensNovas: uploadedImages,
             solicitanteId: user.id,
             solicitanteNome:
               user.name || "Desconhecido",
           },
         },
       );
+    uploadedImages = [];
 
     return NextResponse.json(
       formatRequest(request),
@@ -530,6 +486,10 @@ export async function POST(req: NextRequest) {
       },
     );
   } catch (error) {
+    if (uploadedImages.length > 0) {
+      await removeUploadedImages(uploadedImages, "recados");
+    }
+
     console.error(
       "POST recados/solicitacoes error:",
       error,

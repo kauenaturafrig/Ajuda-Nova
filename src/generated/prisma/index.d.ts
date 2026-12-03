@@ -17773,6 +17773,7 @@ export namespace Prisma {
     titulo: number
     conteudo: number
     imagem: number
+    imagens: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -17810,6 +17811,7 @@ export namespace Prisma {
     titulo?: true
     conteudo?: true
     imagem?: true
+    imagens?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -17906,6 +17908,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem: string | null
+    imagens: JsonValue
     createdAt: Date
     updatedAt: Date
     _count: NoticiaCountAggregateOutputType | null
@@ -17934,6 +17937,7 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     categorias?: boolean | Noticia$categoriasArgs<ExtArgs>
@@ -17946,6 +17950,7 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["noticia"]>
@@ -17955,6 +17960,7 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["noticia"]>
@@ -17964,11 +17970,12 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type NoticiaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "titulo" | "conteudo" | "imagem" | "createdAt" | "updatedAt", ExtArgs["result"]["noticia"]>
+  export type NoticiaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "titulo" | "conteudo" | "imagem" | "imagens" | "createdAt" | "updatedAt", ExtArgs["result"]["noticia"]>
   export type NoticiaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     categorias?: boolean | Noticia$categoriasArgs<ExtArgs>
     solicitacoes?: boolean | Noticia$solicitacoesArgs<ExtArgs>
@@ -17988,6 +17995,7 @@ export namespace Prisma {
       titulo: string
       conteudo: string
       imagem: string | null
+      imagens: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["noticia"]>
@@ -18419,6 +18427,7 @@ export namespace Prisma {
     readonly titulo: FieldRef<"Noticia", 'String'>
     readonly conteudo: FieldRef<"Noticia", 'String'>
     readonly imagem: FieldRef<"Noticia", 'String'>
+    readonly imagens: FieldRef<"Noticia", 'Json'>
     readonly createdAt: FieldRef<"Noticia", 'DateTime'>
     readonly updatedAt: FieldRef<"Noticia", 'DateTime'>
   }
@@ -19986,6 +19995,7 @@ export namespace Prisma {
     titulo: number
     conteudo: number
     imagem: number
+    imagens: number
     unidadeId: number
     createdAt: number
     updatedAt: number
@@ -20028,6 +20038,7 @@ export namespace Prisma {
     titulo?: true
     conteudo?: true
     imagem?: true
+    imagens?: true
     unidadeId?: true
     createdAt?: true
     updatedAt?: true
@@ -20125,6 +20136,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem: string | null
+    imagens: JsonValue
     unidadeId: number
     createdAt: Date
     updatedAt: Date
@@ -20154,6 +20166,7 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     unidadeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -20169,6 +20182,7 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     unidadeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -20180,6 +20194,7 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     unidadeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -20191,12 +20206,13 @@ export namespace Prisma {
     titulo?: boolean
     conteudo?: boolean
     imagem?: boolean
+    imagens?: boolean
     unidadeId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type RecadoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "titulo" | "conteudo" | "imagem" | "unidadeId" | "createdAt" | "updatedAt", ExtArgs["result"]["recado"]>
+  export type RecadoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "titulo" | "conteudo" | "imagem" | "imagens" | "unidadeId" | "createdAt" | "updatedAt", ExtArgs["result"]["recado"]>
   export type RecadoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     unidade?: boolean | UnidadeDefaultArgs<ExtArgs>
     categorias?: boolean | Recado$categoriasArgs<ExtArgs>
@@ -20224,6 +20240,7 @@ export namespace Prisma {
       titulo: string
       conteudo: string
       imagem: string | null
+      imagens: Prisma.JsonValue
       unidadeId: number
       createdAt: Date
       updatedAt: Date
@@ -20658,6 +20675,7 @@ export namespace Prisma {
     readonly titulo: FieldRef<"Recado", 'String'>
     readonly conteudo: FieldRef<"Recado", 'String'>
     readonly imagem: FieldRef<"Recado", 'String'>
+    readonly imagens: FieldRef<"Recado", 'Json'>
     readonly unidadeId: FieldRef<"Recado", 'Int'>
     readonly createdAt: FieldRef<"Recado", 'DateTime'>
     readonly updatedAt: FieldRef<"Recado", 'DateTime'>
@@ -25669,6 +25687,8 @@ export namespace Prisma {
     conteudo: number
     imagem: number
     imagemAntiga: number
+    imagens: number
+    imagensNovas: number
     motivoRecusa: number
     solicitanteId: number
     solicitanteNome: number
@@ -25754,6 +25774,8 @@ export namespace Prisma {
     conteudo?: true
     imagem?: true
     imagemAntiga?: true
+    imagens?: true
+    imagensNovas?: true
     motivoRecusa?: true
     solicitanteId?: true
     solicitanteNome?: true
@@ -25864,6 +25886,8 @@ export namespace Prisma {
     conteudo: string | null
     imagem: string | null
     imagemAntiga: string | null
+    imagens: JsonValue | null
+    imagensNovas: JsonValue | null
     motivoRecusa: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -25906,6 +25930,8 @@ export namespace Prisma {
     conteudo?: boolean
     imagem?: boolean
     imagemAntiga?: boolean
+    imagens?: boolean
+    imagensNovas?: boolean
     motivoRecusa?: boolean
     solicitanteId?: boolean
     solicitanteNome?: boolean
@@ -25932,6 +25958,8 @@ export namespace Prisma {
     conteudo?: boolean
     imagem?: boolean
     imagemAntiga?: boolean
+    imagens?: boolean
+    imagensNovas?: boolean
     motivoRecusa?: boolean
     solicitanteId?: boolean
     solicitanteNome?: boolean
@@ -25958,6 +25986,8 @@ export namespace Prisma {
     conteudo?: boolean
     imagem?: boolean
     imagemAntiga?: boolean
+    imagens?: boolean
+    imagensNovas?: boolean
     motivoRecusa?: boolean
     solicitanteId?: boolean
     solicitanteNome?: boolean
@@ -25984,6 +26014,8 @@ export namespace Prisma {
     conteudo?: boolean
     imagem?: boolean
     imagemAntiga?: boolean
+    imagens?: boolean
+    imagensNovas?: boolean
     motivoRecusa?: boolean
     solicitanteId?: boolean
     solicitanteNome?: boolean
@@ -25993,7 +26025,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SolicitacaoGerenciamentoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "recurso" | "tipo" | "status" | "recadoId" | "noticiaId" | "unidadeId" | "unidadeIds" | "categoriaIds" | "titulo" | "conteudo" | "imagem" | "imagemAntiga" | "motivoRecusa" | "solicitanteId" | "solicitanteNome" | "revisorId" | "revisorNome" | "createdAt" | "updatedAt", ExtArgs["result"]["solicitacaoGerenciamento"]>
+  export type SolicitacaoGerenciamentoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "recurso" | "tipo" | "status" | "recadoId" | "noticiaId" | "unidadeId" | "unidadeIds" | "categoriaIds" | "titulo" | "conteudo" | "imagem" | "imagemAntiga" | "imagens" | "imagensNovas" | "motivoRecusa" | "solicitanteId" | "solicitanteNome" | "revisorId" | "revisorNome" | "createdAt" | "updatedAt", ExtArgs["result"]["solicitacaoGerenciamento"]>
   export type SolicitacaoGerenciamentoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     recado?: boolean | SolicitacaoGerenciamento$recadoArgs<ExtArgs>
     noticia?: boolean | SolicitacaoGerenciamento$noticiaArgs<ExtArgs>
@@ -26031,6 +26063,8 @@ export namespace Prisma {
       conteudo: string | null
       imagem: string | null
       imagemAntiga: string | null
+      imagens: Prisma.JsonValue | null
+      imagensNovas: Prisma.JsonValue | null
       motivoRecusa: string | null
       solicitanteId: string
       solicitanteNome: string
@@ -26477,6 +26511,8 @@ export namespace Prisma {
     readonly conteudo: FieldRef<"SolicitacaoGerenciamento", 'String'>
     readonly imagem: FieldRef<"SolicitacaoGerenciamento", 'String'>
     readonly imagemAntiga: FieldRef<"SolicitacaoGerenciamento", 'String'>
+    readonly imagens: FieldRef<"SolicitacaoGerenciamento", 'Json'>
+    readonly imagensNovas: FieldRef<"SolicitacaoGerenciamento", 'Json'>
     readonly motivoRecusa: FieldRef<"SolicitacaoGerenciamento", 'String'>
     readonly solicitanteId: FieldRef<"SolicitacaoGerenciamento", 'String'>
     readonly solicitanteNome: FieldRef<"SolicitacaoGerenciamento", 'String'>
@@ -27134,6 +27170,7 @@ export namespace Prisma {
     titulo: 'titulo',
     conteudo: 'conteudo',
     imagem: 'imagem',
+    imagens: 'imagens',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -27160,6 +27197,7 @@ export namespace Prisma {
     titulo: 'titulo',
     conteudo: 'conteudo',
     imagem: 'imagem',
+    imagens: 'imagens',
     unidadeId: 'unidadeId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -27237,6 +27275,8 @@ export namespace Prisma {
     conteudo: 'conteudo',
     imagem: 'imagem',
     imagemAntiga: 'imagemAntiga',
+    imagens: 'imagens',
+    imagensNovas: 'imagensNovas',
     motivoRecusa: 'motivoRecusa',
     solicitanteId: 'solicitanteId',
     solicitanteNome: 'solicitanteNome',
@@ -27255,6 +27295,13 @@ export namespace Prisma {
   };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+  export const JsonNullValueInput: {
+    JsonNull: typeof JsonNull
+  };
+
+  export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
   export const NullableJsonNullValueInput: {
@@ -28288,6 +28335,7 @@ export namespace Prisma {
     titulo?: StringFilter<"Noticia"> | string
     conteudo?: StringFilter<"Noticia"> | string
     imagem?: StringNullableFilter<"Noticia"> | string | null
+    imagens?: JsonFilter<"Noticia">
     createdAt?: DateTimeFilter<"Noticia"> | Date | string
     updatedAt?: DateTimeFilter<"Noticia"> | Date | string
     categorias?: CategoriaListRelationFilter
@@ -28299,6 +28347,7 @@ export namespace Prisma {
     titulo?: SortOrder
     conteudo?: SortOrder
     imagem?: SortOrderInput | SortOrder
+    imagens?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     categorias?: CategoriaOrderByRelationAggregateInput
@@ -28313,6 +28362,7 @@ export namespace Prisma {
     titulo?: StringFilter<"Noticia"> | string
     conteudo?: StringFilter<"Noticia"> | string
     imagem?: StringNullableFilter<"Noticia"> | string | null
+    imagens?: JsonFilter<"Noticia">
     createdAt?: DateTimeFilter<"Noticia"> | Date | string
     updatedAt?: DateTimeFilter<"Noticia"> | Date | string
     categorias?: CategoriaListRelationFilter
@@ -28324,6 +28374,7 @@ export namespace Prisma {
     titulo?: SortOrder
     conteudo?: SortOrder
     imagem?: SortOrderInput | SortOrder
+    imagens?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: NoticiaCountOrderByAggregateInput
@@ -28341,6 +28392,7 @@ export namespace Prisma {
     titulo?: StringWithAggregatesFilter<"Noticia"> | string
     conteudo?: StringWithAggregatesFilter<"Noticia"> | string
     imagem?: StringNullableWithAggregatesFilter<"Noticia"> | string | null
+    imagens?: JsonWithAggregatesFilter<"Noticia">
     createdAt?: DateTimeWithAggregatesFilter<"Noticia"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Noticia"> | Date | string
   }
@@ -28422,6 +28474,7 @@ export namespace Prisma {
     titulo?: StringFilter<"Recado"> | string
     conteudo?: StringFilter<"Recado"> | string
     imagem?: StringNullableFilter<"Recado"> | string | null
+    imagens?: JsonFilter<"Recado">
     unidadeId?: IntFilter<"Recado"> | number
     createdAt?: DateTimeFilter<"Recado"> | Date | string
     updatedAt?: DateTimeFilter<"Recado"> | Date | string
@@ -28436,6 +28489,7 @@ export namespace Prisma {
     titulo?: SortOrder
     conteudo?: SortOrder
     imagem?: SortOrderInput | SortOrder
+    imagens?: SortOrder
     unidadeId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -28453,6 +28507,7 @@ export namespace Prisma {
     titulo?: StringFilter<"Recado"> | string
     conteudo?: StringFilter<"Recado"> | string
     imagem?: StringNullableFilter<"Recado"> | string | null
+    imagens?: JsonFilter<"Recado">
     unidadeId?: IntFilter<"Recado"> | number
     createdAt?: DateTimeFilter<"Recado"> | Date | string
     updatedAt?: DateTimeFilter<"Recado"> | Date | string
@@ -28467,6 +28522,7 @@ export namespace Prisma {
     titulo?: SortOrder
     conteudo?: SortOrder
     imagem?: SortOrderInput | SortOrder
+    imagens?: SortOrder
     unidadeId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -28485,6 +28541,7 @@ export namespace Prisma {
     titulo?: StringWithAggregatesFilter<"Recado"> | string
     conteudo?: StringWithAggregatesFilter<"Recado"> | string
     imagem?: StringNullableWithAggregatesFilter<"Recado"> | string | null
+    imagens?: JsonWithAggregatesFilter<"Recado">
     unidadeId?: IntWithAggregatesFilter<"Recado"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Recado"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Recado"> | Date | string
@@ -28794,6 +28851,8 @@ export namespace Prisma {
     conteudo?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     imagem?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     imagemAntiga?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
+    imagens?: JsonNullableFilter<"SolicitacaoGerenciamento">
+    imagensNovas?: JsonNullableFilter<"SolicitacaoGerenciamento">
     motivoRecusa?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     solicitanteId?: StringFilter<"SolicitacaoGerenciamento"> | string
     solicitanteNome?: StringFilter<"SolicitacaoGerenciamento"> | string
@@ -28820,6 +28879,8 @@ export namespace Prisma {
     conteudo?: SortOrderInput | SortOrder
     imagem?: SortOrderInput | SortOrder
     imagemAntiga?: SortOrderInput | SortOrder
+    imagens?: SortOrderInput | SortOrder
+    imagensNovas?: SortOrderInput | SortOrder
     motivoRecusa?: SortOrderInput | SortOrder
     solicitanteId?: SortOrder
     solicitanteNome?: SortOrder
@@ -28849,6 +28910,8 @@ export namespace Prisma {
     conteudo?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     imagem?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     imagemAntiga?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
+    imagens?: JsonNullableFilter<"SolicitacaoGerenciamento">
+    imagensNovas?: JsonNullableFilter<"SolicitacaoGerenciamento">
     motivoRecusa?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     solicitanteId?: StringFilter<"SolicitacaoGerenciamento"> | string
     solicitanteNome?: StringFilter<"SolicitacaoGerenciamento"> | string
@@ -28875,6 +28938,8 @@ export namespace Prisma {
     conteudo?: SortOrderInput | SortOrder
     imagem?: SortOrderInput | SortOrder
     imagemAntiga?: SortOrderInput | SortOrder
+    imagens?: SortOrderInput | SortOrder
+    imagensNovas?: SortOrderInput | SortOrder
     motivoRecusa?: SortOrderInput | SortOrder
     solicitanteId?: SortOrder
     solicitanteNome?: SortOrder
@@ -28906,6 +28971,8 @@ export namespace Prisma {
     conteudo?: StringNullableWithAggregatesFilter<"SolicitacaoGerenciamento"> | string | null
     imagem?: StringNullableWithAggregatesFilter<"SolicitacaoGerenciamento"> | string | null
     imagemAntiga?: StringNullableWithAggregatesFilter<"SolicitacaoGerenciamento"> | string | null
+    imagens?: JsonNullableWithAggregatesFilter<"SolicitacaoGerenciamento">
+    imagensNovas?: JsonNullableWithAggregatesFilter<"SolicitacaoGerenciamento">
     motivoRecusa?: StringNullableWithAggregatesFilter<"SolicitacaoGerenciamento"> | string | null
     solicitanteId?: StringWithAggregatesFilter<"SolicitacaoGerenciamento"> | string
     solicitanteNome?: StringWithAggregatesFilter<"SolicitacaoGerenciamento"> | string
@@ -29804,6 +29871,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     categorias?: CategoriaCreateNestedManyWithoutNoticiasInput
@@ -29815,6 +29883,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     categorias?: CategoriaUncheckedCreateNestedManyWithoutNoticiasInput
@@ -29825,6 +29894,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     categorias?: CategoriaUpdateManyWithoutNoticiasNestedInput
@@ -29836,6 +29906,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     categorias?: CategoriaUncheckedUpdateManyWithoutNoticiasNestedInput
@@ -29847,6 +29918,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -29855,6 +29927,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -29864,6 +29937,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -29946,6 +30020,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     unidade: UnidadeCreateNestedOneWithoutRecadosInput
@@ -29959,6 +30034,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -29971,6 +30047,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     unidade?: UnidadeUpdateOneRequiredWithoutRecadosNestedInput
@@ -29984,6 +30061,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -29997,6 +30075,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -30006,6 +30085,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -30015,6 +30095,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30315,6 +30396,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -30341,6 +30424,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -30360,6 +30445,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -30386,6 +30473,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -30409,6 +30498,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -30428,6 +30519,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -30451,6 +30544,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -31263,6 +31358,29 @@ export namespace Prisma {
     id?: SortOrder
     ordem?: SortOrder
   }
+  export type JsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type CategoriaListRelationFilter = {
     every?: CategoriaWhereInput
@@ -31279,6 +31397,7 @@ export namespace Prisma {
     titulo?: SortOrder
     conteudo?: SortOrder
     imagem?: SortOrder
+    imagens?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -31307,6 +31426,32 @@ export namespace Prisma {
 
   export type NoticiaSumOrderByAggregateInput = {
     id?: SortOrder
+  }
+  export type JsonWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedJsonFilter<$PrismaModel>
+    _max?: NestedJsonFilter<$PrismaModel>
   }
   export type JsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -31402,6 +31547,7 @@ export namespace Prisma {
     titulo?: SortOrder
     conteudo?: SortOrder
     imagem?: SortOrder
+    imagens?: SortOrder
     unidadeId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -31662,6 +31808,8 @@ export namespace Prisma {
     conteudo?: SortOrder
     imagem?: SortOrder
     imagemAntiga?: SortOrder
+    imagens?: SortOrder
+    imagensNovas?: SortOrder
     motivoRecusa?: SortOrder
     solicitanteId?: SortOrder
     solicitanteNome?: SortOrder
@@ -33179,6 +33327,29 @@ export namespace Prisma {
     _min?: NestedDateTimeNullableFilter<$PrismaModel>
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
+  export type NestedJsonFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
         Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
@@ -34174,6 +34345,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     categorias?: CategoriaCreateNestedManyWithoutRecadosInput
@@ -34186,6 +34358,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     categorias?: CategoriaUncheckedCreateNestedManyWithoutRecadosInput
@@ -34263,6 +34436,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -34287,6 +34462,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -34418,6 +34595,7 @@ export namespace Prisma {
     titulo?: StringFilter<"Recado"> | string
     conteudo?: StringFilter<"Recado"> | string
     imagem?: StringNullableFilter<"Recado"> | string | null
+    imagens?: JsonFilter<"Recado">
     unidadeId?: IntFilter<"Recado"> | number
     createdAt?: DateTimeFilter<"Recado"> | Date | string
     updatedAt?: DateTimeFilter<"Recado"> | Date | string
@@ -34497,6 +34675,8 @@ export namespace Prisma {
     conteudo?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     imagem?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     imagemAntiga?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
+    imagens?: JsonNullableFilter<"SolicitacaoGerenciamento">
+    imagensNovas?: JsonNullableFilter<"SolicitacaoGerenciamento">
     motivoRecusa?: StringNullableFilter<"SolicitacaoGerenciamento"> | string | null
     solicitanteId?: StringFilter<"SolicitacaoGerenciamento"> | string
     solicitanteNome?: StringFilter<"SolicitacaoGerenciamento"> | string
@@ -34626,6 +34806,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     solicitacoes?: SolicitacaoGerenciamentoCreateNestedManyWithoutNoticiaInput
@@ -34636,6 +34817,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     solicitacoes?: SolicitacaoGerenciamentoUncheckedCreateNestedManyWithoutNoticiaInput
@@ -34650,6 +34832,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     unidade: UnidadeCreateNestedOneWithoutRecadosInput
@@ -34662,6 +34845,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -34698,6 +34882,7 @@ export namespace Prisma {
     titulo?: StringFilter<"Noticia"> | string
     conteudo?: StringFilter<"Noticia"> | string
     imagem?: StringNullableFilter<"Noticia"> | string | null
+    imagens?: JsonFilter<"Noticia">
     createdAt?: DateTimeFilter<"Noticia"> | Date | string
     updatedAt?: DateTimeFilter<"Noticia"> | Date | string
   }
@@ -34758,6 +34943,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -34782,6 +34969,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -34933,6 +35122,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -34957,6 +35148,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -35060,6 +35253,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     unidade: UnidadeCreateNestedOneWithoutRecadosInput
@@ -35072,6 +35266,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35125,6 +35320,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     unidade?: UnidadeUpdateOneRequiredWithoutRecadosNestedInput
@@ -35137,6 +35333,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35390,6 +35587,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     unidade: UnidadeCreateNestedOneWithoutRecadosInput
@@ -35402,6 +35600,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -35418,6 +35617,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     categorias?: CategoriaCreateNestedManyWithoutNoticiasInput
@@ -35428,6 +35628,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     categorias?: CategoriaUncheckedCreateNestedManyWithoutNoticiasInput
@@ -35479,6 +35680,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     unidade?: UnidadeUpdateOneRequiredWithoutRecadosNestedInput
@@ -35491,6 +35693,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -35513,6 +35716,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     categorias?: CategoriaUpdateManyWithoutNoticiasNestedInput
@@ -35523,6 +35727,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     categorias?: CategoriaUncheckedUpdateManyWithoutNoticiasNestedInput
@@ -35871,6 +36076,7 @@ export namespace Prisma {
     titulo: string
     conteudo: string
     imagem?: string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -35904,6 +36110,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -36009,6 +36217,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     categorias?: CategoriaUpdateManyWithoutRecadosNestedInput
@@ -36021,6 +36230,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     categorias?: CategoriaUncheckedUpdateManyWithoutRecadosNestedInput
@@ -36033,6 +36243,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -36093,6 +36304,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36117,6 +36330,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36139,6 +36354,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36152,6 +36369,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     solicitacoes?: SolicitacaoGerenciamentoUpdateManyWithoutNoticiaNestedInput
@@ -36162,6 +36380,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     solicitacoes?: SolicitacaoGerenciamentoUncheckedUpdateManyWithoutNoticiaNestedInput
@@ -36172,6 +36391,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -36180,6 +36400,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     unidade?: UnidadeUpdateOneRequiredWithoutRecadosNestedInput
@@ -36192,6 +36413,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -36204,6 +36426,7 @@ export namespace Prisma {
     titulo?: StringFieldUpdateOperationsInput | string
     conteudo?: StringFieldUpdateOperationsInput | string
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: JsonNullValueInput | InputJsonValue
     unidadeId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -36222,6 +36445,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -36278,6 +36503,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36302,6 +36529,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36324,6 +36553,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36351,6 +36582,8 @@ export namespace Prisma {
     conteudo?: string | null
     imagem?: string | null
     imagemAntiga?: string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: string | null
     solicitanteId: string
     solicitanteNome: string
@@ -36421,6 +36654,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36445,6 +36680,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
@@ -36467,6 +36704,8 @@ export namespace Prisma {
     conteudo?: NullableStringFieldUpdateOperationsInput | string | null
     imagem?: NullableStringFieldUpdateOperationsInput | string | null
     imagemAntiga?: NullableStringFieldUpdateOperationsInput | string | null
+    imagens?: NullableJsonNullValueInput | InputJsonValue
+    imagensNovas?: NullableJsonNullValueInput | InputJsonValue
     motivoRecusa?: NullableStringFieldUpdateOperationsInput | string | null
     solicitanteId?: StringFieldUpdateOperationsInput | string
     solicitanteNome?: StringFieldUpdateOperationsInput | string
