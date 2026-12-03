@@ -8,6 +8,7 @@ import {
   PAGE_ROLES,
   GLOBAL_ROLES,
 } from "@/src/lib/role-permissions";
+import { getStoredImageKeys } from "@/src/lib/image-keys";
 
 export default async function GerenciarRecadosPage() {
   const user = await requirePageRoles(
@@ -74,6 +75,7 @@ export default async function GerenciarRecadosPage() {
     titulo: recado.titulo,
     conteudo: recado.conteudo,
     imagem: recado.imagem ?? undefined,
+    imagens: getStoredImageKeys(recado.imagens, recado.imagem),
     unidadeId: recado.unidadeId,
     unidade: recado.unidade,
     unidadeIds: recado.unidades.map(

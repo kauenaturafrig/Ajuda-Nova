@@ -12,7 +12,6 @@ import {
   ArrowLeft,
   Newspaper,
   UploadCloud,
-  FileText,
   Calendar,
   Edit3,
   Trash2,
@@ -24,12 +23,23 @@ import {
   Info,
 } from "lucide-react";
 import type { AppUserRole } from "@/src/types/user";
+import {
+  MAX_IMAGE_BATCH_BYTES,
+  MAX_IMAGE_SIZE_BYTES,
+  MAX_IMAGES_PER_POST,
+} from "@/src/lib/media-limits";
+
+type PendingImage = {
+  file: File;
+  preview: string;
+};
 
 interface Noticia {
   id: number;
   titulo: string;
   conteudo: string;
   imagem: string | null | undefined;
+  imagens: string[];
   createdAt: string | Date;
   updatedAt?: string | Date;
   unidadeId?: number | null;
@@ -49,12 +59,8 @@ interface Props {
   userRoles: AppUserRole[];
 }
 
-function getImagemUrl(noticia: Noticia) {
-  if (!noticia.imagem) return "";
-  const version = noticia.updatedAt
-    ? new Date(noticia.updatedAt).getTime()
-    : new Date(noticia.createdAt).getTime();
-  return `/admin/api/uploads/noticias/${noticia.imagem}?v=${version}`;
+function getImageUrl(filename: string) {
+  return `/admin/api/uploads/noticias/${filename}`;
 }
 
 export default function NoticiasClient({
@@ -71,34 +77,58 @@ export default function NoticiasClient({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [pendentesCount, setPendentesCount] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const pendingImagesRef = useRef<PendingImage[]>([]);
+  const [existingImages, setExistingImages] = useState<string[]>([]);
+  const [pendingImages, setPendingImages] = useState<PendingImage[]>([]);
   const router = useRouter();
 
   const isOwner = userRoles.includes("OWNER");
+  const isAdmin = userRoles.includes("ADMIN");
   const isNewsOnly =
     userRoles.includes("NEWSONLY");
+  const isNewsAdmin =
+    userRoles.includes("NEWSADMIN");
   const isMessageNews =
     userRoles.includes("MESSAGENEWS");
 
   const isSolicitante =
     isNewsOnly &&
     !isOwner &&
+    !isAdmin &&
+    !isNewsAdmin &&
     !isMessageNews;
 
   const podeRevisarSolicitacoes =
     isOwner ||
+    isAdmin ||
+    isNewsAdmin ||
     isMessageNews;
 
   const [formData, setFormData] = useState({
     titulo: "",
     conteudo: "",
-    imagem: null as File | null,
-    imagemPreview: "",
-    imagemAntiga: "",
-    imagemRemovida: false,
     categoriaIds: [] as number[],
   });
 
-  const [imagemNoticia, setImagemNoticia] = useState<File | null>(null);
+  const updatePendingImages = (images: PendingImage[]) => {
+    pendingImagesRef.current = images;
+    setPendingImages(images);
+  };
+
+  const clearPendingImages = () => {
+    pendingImagesRef.current.forEach(({ preview }) =>
+      URL.revokeObjectURL(preview),
+    );
+    updatePendingImages([]);
+  };
+
+  useEffect(
+    () => () =>
+      pendingImagesRef.current.forEach(({ preview }) =>
+        URL.revokeObjectURL(preview),
+      ),
+    [],
+  );
 
   useEffect(() => {
     setLoading(false);
@@ -128,14 +158,18 @@ export default function NoticiasClient({
   };
 
   const handleEdit = (noticia: Noticia) => {
+    clearPendingImages();
+    setExistingImages(
+      noticia.imagens?.length
+        ? noticia.imagens
+        : noticia.imagem
+          ? [noticia.imagem]
+          : [],
+    );
     setEditingId(noticia.id);
     setFormData({
       titulo: noticia.titulo,
       conteudo: noticia.conteudo,
-      imagem: null,
-      imagemPreview: noticia.imagem ? getImagemUrl(noticia) : "",
-      imagemAntiga: noticia.imagem || "",
-      imagemRemovida: false,
       categoriaIds: (noticia.categorias ?? []).map((categoria) => categoria.id),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -207,7 +241,13 @@ export default function NoticiasClient({
       formData.categoriaIds.forEach((id) =>
         fd.append("categoriaIds[]", id.toString()),
       );
-      if (formData.imagem) fd.append("imagem", formData.imagem);
+      fd.append("imagensMantidasDefinidas", "true");
+      existingImages.forEach((filename) =>
+        fd.append("imagensMantidas[]", filename),
+      );
+      pendingImages.forEach(({ file }) =>
+        fd.append("imagens[]", file),
+      );
 
       let url = "/admin/api/noticias";
       let method = editingId ? "PUT" : "POST";
@@ -218,15 +258,9 @@ export default function NoticiasClient({
         fd.append("tipo", editingId ? "UPDATE" : "CREATE");
         if (editingId) {
           fd.append("noticiaId", editingId.toString());
-          fd.append(
-            "imagemAntiga",
-            formData.imagemRemovida ? "" : formData.imagemAntiga,
-          );
         }
       } else if (editingId) {
         fd.append("id", editingId.toString());
-        fd.append("imagemAntiga", formData.imagemAntiga);
-        fd.append("removerImagem", String(formData.imagemRemovida));
       }
 
       const res = await fetch(url, { method, body: fd });
@@ -240,14 +274,11 @@ export default function NoticiasClient({
       setFormData({
         titulo: "",
         conteudo: "",
-        imagem: null,
-        imagemPreview: "",
-        imagemAntiga: "",
-        imagemRemovida: false,
         categoriaIds: [],
       });
+      setExistingImages([]);
+      clearPendingImages();
       setEditingId(null);
-      setImagemNoticia(null);
 
       if (isSolicitante) {
         alert("✅ Solicitação enviada! Aguarde a aprovação de um administrador.");
@@ -279,68 +310,70 @@ export default function NoticiasClient({
     setDragActive(false);
   }, []);
 
-  const handleImageUpload = useCallback((file: File) => {
-    const preview = URL.createObjectURL(file);
-    setFormData((prev) => ({
-      ...prev,
-      imagem: file,
-      imagemPreview: preview,
-      imagemRemovida: false,
-    }));
-    setImagemNoticia(file);
-  }, []);
+  const handleImageUpload = useCallback(
+    (files: File[]) => {
+      const validFiles = files.filter(
+        (file) =>
+          file.type.startsWith("image/") &&
+          file.size <= MAX_IMAGE_SIZE_BYTES,
+      );
+
+      if (validFiles.length !== files.length) {
+        alert("Selecione imagens de até 5 MB cada.");
+      }
+
+      const currentImages = pendingImagesRef.current;
+      const totalImages =
+        existingImages.length + currentImages.length + validFiles.length;
+      const totalBytes =
+        currentImages.reduce((sum, image) => sum + image.file.size, 0) +
+        validFiles.reduce((sum, file) => sum + file.size, 0);
+
+      if (totalImages > MAX_IMAGES_PER_POST) {
+        alert(`É permitido usar até ${MAX_IMAGES_PER_POST} imagens.`);
+        return;
+      }
+
+      if (totalBytes > MAX_IMAGE_BATCH_BYTES) {
+        alert("O conjunto de imagens novas não pode ultrapassar 20 MB.");
+        return;
+      }
+
+      updatePendingImages([
+        ...currentImages,
+        ...validFiles.map((file) => ({
+          file,
+          preview: URL.createObjectURL(file),
+        })),
+      ]);
+    },
+    [existingImages.length],
+  );
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
       e.stopPropagation();
       setDragActive(false);
-      if (e.dataTransfer.files[0]) {
-        const file = e.dataTransfer.files[0];
-        if (file.type.startsWith("image/") && file.size < 5 * 1024 * 1024) {
-          handleImageUpload(file);
-        }
-      }
+      handleImageUpload(Array.from(e.dataTransfer.files));
     },
     [handleImageUpload]
   );
 
   const handleImageChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file && file.type.startsWith("image/") && file.size < 5 * 1024 * 1024) {
-        handleImageUpload(file);
-        e.target.value = "";
-      }
+      handleImageUpload(Array.from(e.target.files ?? []));
+      e.target.value = "";
     },
     [handleImageUpload]
   );
 
-  const removeImage = useCallback(() => {
-    setImagemNoticia(null);
-    setFormData((prev) => {
-      const removingReplacement = Boolean(prev.imagem);
-      const preserveOriginal = Boolean(
-        removingReplacement &&
-          editingId &&
-          prev.imagemAntiga &&
-          !prev.imagemRemovida,
-      );
-      const originalNoticia = editingId
-        ? noticias.find((noticia) => noticia.id === editingId)
-        : undefined;
-
-      return {
-        ...prev,
-        imagem: null,
-        imagemPreview:
-          preserveOriginal && originalNoticia
-            ? getImagemUrl(originalNoticia)
-            : "",
-        imagemRemovida: !preserveOriginal,
-      };
-    });
-  }, [editingId, noticias]);
+  const removePendingImage = (index: number) => {
+    const images = pendingImagesRef.current;
+    const removed = images[index];
+    if (removed) URL.revokeObjectURL(removed.preview);
+    updatePendingImages(images.filter((_, itemIndex) => itemIndex !== index));
+  };
 
   return (
     <>
@@ -433,16 +466,13 @@ export default function NoticiasClient({
                 size="sm"
                 onClick={() => {
                   setEditingId(null);
+                  setExistingImages([]);
+                  clearPendingImages();
                   setFormData({
                     titulo: "",
                     conteudo: "",
-                    imagem: null,
-                    imagemPreview: "",
-                    imagemAntiga: "",
-                    imagemRemovida: false,
                     categoriaIds: [],
                   });
-                  setImagemNoticia(null);
                 }}
                 className="rounded-xl text-xs font-semibold hover:bg-gray-150 dark:hover:bg-neutral-800 text-gray-500"
               >
@@ -541,7 +571,9 @@ export default function NoticiasClient({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Imagem de Destaque</label>
+                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                  Imagens da Notícia
+                </label>
                 <div
                   className={`relative border-2 border-dashed rounded-xl p-5 text-center transition-all duration-200 h-[198px] flex flex-col justify-center items-center ${dragActive
                       ? "border-blue-400 bg-blue-50/20 dark:bg-blue-950/10"
@@ -556,6 +588,7 @@ export default function NoticiasClient({
                     ref={fileInputRef}
                     type="file"
                     accept="image/*"
+                    multiple
                     onChange={handleImageChange}
                     className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
                   />
@@ -563,57 +596,58 @@ export default function NoticiasClient({
                   <div className="relative z-10 pointer-events-none flex flex-col items-center justify-center">
                     <UploadCloud className="w-8 h-8 mb-2 text-gray-400" />
                     <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-0.5">
-                      {dragActive ? "Solte a imagem aqui" : "Arraste ou clique para upload"}
+                      {dragActive ? "Solte as imagens aqui" : "Arraste ou clique para adicionar"}
                     </p>
-                    <p className="text-[10px] text-gray-400">Suporta PNG, JPG (máx. 5MB)</p>
+                    <p className="text-[10px] text-gray-400">
+                      Até {MAX_IMAGES_PER_POST} imagens, 5 MB cada (20 MB por envio)
+                    </p>
                   </div>
-
-                  {(imagemNoticia || formData.imagemPreview) && (
-                    <div className="pointer-events-none absolute inset-1.5 z-30 flex flex-col items-center justify-center rounded-lg border border-gray-100 bg-white p-2 dark:border-neutral-800 dark:bg-neutral-900">
-                      {formData.imagemPreview ? (
-                        <div className="relative w-full h-full flex items-center justify-center bg-gray-50 dark:bg-neutral-950 rounded-md overflow-hidden">
-                          <img
-                            src={formData.imagemPreview}
-                            alt="Preview"
-                            className="max-w-full max-h-full object-contain rounded"
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={removeImage}
-                            aria-label="Remover imagem"
-                            className="pointer-events-auto absolute right-1 top-1 h-6 w-6 rounded-md border border-gray-200 bg-white text-red-600 shadow-md hover:bg-red-50 hover:text-red-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-red-400 dark:hover:bg-neutral-700 dark:hover:text-red-300"
-                          >
-                            <X className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2 bg-gray-50 dark:bg-neutral-950 p-2 rounded-lg border border-gray-200 dark:border-neutral-800 w-full">
-                          <FileText className="w-4 h-4 text-blue-500 shrink-0" />
-                          <div className="flex-1 min-w-0 text-left">
-                            <p className="text-[11px] font-bold text-gray-800 dark:text-gray-200 truncate">
-                              {imagemNoticia?.name}
-                            </p>
-                            <p className="text-[10px] text-gray-400">
-                              {imagemNoticia ? Math.round(imagemNoticia.size / 1024) : 0} KB
-                            </p>
-                          </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={removeImage}
-                            aria-label="Remover imagem"
-                            className="pointer-events-auto h-5 w-5 p-0 text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-neutral-800"
-                          >
-                            <X className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
+                <p className="text-[10px] text-gray-400">
+                  A primeira imagem será usada como destaque.
+                </p>
+                {(existingImages.length > 0 || pendingImages.length > 0) && (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {existingImages.map((filename, index) => (
+                      <div key={filename} className="relative aspect-video overflow-hidden rounded-lg border dark:border-neutral-800">
+                        <img
+                          src={getImageUrl(filename)}
+                          alt={`Imagem existente ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExistingImages((images) =>
+                              images.filter((image) => image !== filename),
+                            )
+                          }
+                          aria-label={`Remover imagem ${index + 1}`}
+                          className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 shadow"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                    {pendingImages.map((image, index) => (
+                      <div key={`${image.file.name}-${index}`} className="relative aspect-video overflow-hidden rounded-lg border dark:border-neutral-800">
+                        <img
+                          src={image.preview}
+                          alt={`Nova imagem ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removePendingImage(index)}
+                          aria-label={`Remover nova imagem ${index + 1}`}
+                          className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 shadow"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -647,7 +681,11 @@ export default function NoticiasClient({
             <div className="flex flex-col gap-4">
               {noticias.map((noticia) => {
                 const isDeleting = deletingId === noticia.id;
-                const imagemUrl = getImagemUrl(noticia);
+                const imageKeys = noticia.imagens?.length
+                  ? noticia.imagens
+                  : noticia.imagem
+                    ? [noticia.imagem]
+                    : [];
 
                 return (
                   <div
@@ -693,17 +731,21 @@ export default function NoticiasClient({
                       </div>
 
                       <div className="flex flex-col sm:flex-row gap-4 items-start">
-                        {noticia.imagem && (
-                          <div className="relative w-full sm:w-28 h-40 sm:h-28 rounded-xl bg-gray-50 dark:bg-neutral-950 border border-gray-150 dark:border-neutral-800 shrink-0 overflow-hidden shadow-inner">
-                            <img
-                              src={imagemUrl}
-                              alt={noticia.titulo}
-                              loading="lazy"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = "/placeholder.png";
-                              }}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
-                            />
+                        {imageKeys.length > 0 && (
+                          <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-56">
+                            {imageKeys.map((filename, index) => (
+                              <div
+                                key={filename}
+                                className="relative aspect-video overflow-hidden rounded-xl border border-gray-150 bg-gray-50 shadow-inner dark:border-neutral-800 dark:bg-neutral-950"
+                              >
+                                <img
+                                  src={getImageUrl(filename)}
+                                  alt={`${noticia.titulo} - imagem ${index + 1}`}
+                                  loading="lazy"
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                            ))}
                           </div>
                         )}
 

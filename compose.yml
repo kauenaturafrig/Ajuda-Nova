@@ -8,8 +8,10 @@ services:
       - "5050:3000"
     env_file:
       - .env
+    environment:
+      MEDIA_STORAGE_DIR: ${MEDIA_STORAGE_DIR:-/app/storage/uploads}
     volumes:
-      - ./uploads:/app/storage/uploads
+      - ./uploads:${MEDIA_STORAGE_DIR:-/app/storage/uploads}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

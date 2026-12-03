@@ -247,6 +247,7 @@ exports.Prisma.NoticiaScalarFieldEnum = {
   titulo: 'titulo',
   conteudo: 'conteudo',
   imagem: 'imagem',
+  imagens: 'imagens',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -267,6 +268,7 @@ exports.Prisma.RecadoScalarFieldEnum = {
   titulo: 'titulo',
   conteudo: 'conteudo',
   imagem: 'imagem',
+  imagens: 'imagens',
   unidadeId: 'unidadeId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -329,6 +331,8 @@ exports.Prisma.SolicitacaoGerenciamentoScalarFieldEnum = {
   conteudo: 'conteudo',
   imagem: 'imagem',
   imagemAntiga: 'imagemAntiga',
+  imagens: 'imagens',
+  imagensNovas: 'imagensNovas',
   motivoRecusa: 'motivoRecusa',
   solicitanteId: 'solicitanteId',
   solicitanteNome: 'solicitanteNome',
@@ -341,6 +345,10 @@ exports.Prisma.SolicitacaoGerenciamentoScalarFieldEnum = {
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.JsonNullValueInput = {
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.NullableJsonNullValueInput = {

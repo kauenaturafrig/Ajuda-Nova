@@ -1,6 +1,7 @@
 import { prisma } from "@/src/lib/prisma";
 import { requirePageRoles } from "@/src/lib/permissions";
 import { PAGE_ROLES } from "@/src/lib/role-permissions";
+import { getStoredImageKeys } from "@/src/lib/image-keys";
 import NoticiasSolicitacoesClient from "./solicitacoes-client";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export default async function NoticiasSolicitacoesPage() {
 
   const canSeeAll =
     user.roles.includes("OWNER") ||
+    user.roles.includes("NEWSADMIN") ||
     user.roles.includes("MESSAGENEWS");
 
   const where: {
@@ -79,6 +81,10 @@ export default async function NoticiasSolicitacoesPage() {
         .map((id) => categoriasPorId.get(id))
         .filter((categoria) => categoria !== undefined),
       imagem: solicitacao.imagem,
+      imagens: getStoredImageKeys(
+        solicitacao.imagens,
+        solicitacao.imagem,
+      ),
       imagemAntiga:
         solicitacao.imagemAntiga,
       solicitanteId:

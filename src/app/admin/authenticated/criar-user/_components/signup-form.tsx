@@ -34,8 +34,16 @@ const roleOptions = [
     label: "Apenas Notícias",
   },
   {
+    value: "NEWSADMIN",
+    label: "Gerenciar Notícias",
+  },
+  {
     value: "MESSAGEONLY",
     label: "Recados Unidade",
+  },
+  {
+    value: "MESSAGEADMIN",
+    label: "Gerenciar Recados da Unidade",
   },
   {
     value: "MESSAGENEWS",
@@ -69,7 +77,9 @@ const signupSchema = z
           "OWNER",
           "ADMIN",
           "NEWSONLY",
+          "NEWSADMIN",
           "MESSAGEONLY",
+          "MESSAGEADMIN",
           "MESSAGENEWS",
           "EVENTS",
           "EXTENSION",

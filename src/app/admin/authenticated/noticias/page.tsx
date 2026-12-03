@@ -2,6 +2,7 @@ import NoticiasClient from "./noticias-client";
 import { prisma } from "@/src/lib/prisma";
 import { requirePageRoles } from "@/src/lib/permissions";
 import { PAGE_ROLES } from "@/src/lib/role-permissions";
+import { getStoredImageKeys } from "@/src/lib/image-keys";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -36,6 +37,7 @@ export default async function GerenciarNoticiasPage() {
       titulo: noticia.titulo,
       conteudo: noticia.conteudo,
       imagem: noticia.imagem,
+      imagens: getStoredImageKeys(noticia.imagens, noticia.imagem),
       createdAt:
         noticia.createdAt.toISOString(),
       updatedAt:

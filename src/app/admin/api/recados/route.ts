@@ -1,12 +1,16 @@
 // src/app/admin/api/recados/route.ts
 
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { mkdir, rm, writeFile } from "fs/promises";
-import fs from "fs/promises";
-import crypto from "crypto";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getRetainedImageKeys,
+  getStoredImageKeys,
+  getUploadedImages,
+  removeUploadedImages,
+  saveUploadedImages,
+  validateImageCount,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasAnyApiRole,
@@ -79,15 +83,6 @@ async function categoryIdsExist(categoryIds: number[]) {
   return count === categoryIds.length;
 }
 
-function getUploadDirectory() {
-  return path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    "recados",
-  );
-}
-
 async function logAudit(
   recadoId: number,
   userId: string,
@@ -110,77 +105,6 @@ async function logAudit(
         : null,
     },
   });
-}
-
-async function saveUploadedImage(
-  file: File | null,
-) {
-  if (!file || file.size === 0) {
-    return null;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    throw new Error("O arquivo enviado precisa ser uma imagem.");
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error(
-      "A imagem não pode ultrapassar 5 MB.",
-    );
-  }
-
-  const uploadDirectory = getUploadDirectory();
-
-  await mkdir(uploadDirectory, {
-    recursive: true,
-  });
-
-  const extension =
-    file.name.split(".").pop()?.toLowerCase() || "jpg";
-
-  const safeExtension = extension.replace(
-    /[^a-z0-9]/gi,
-    "",
-  ) || "jpg";
-
-  const filename = [
-    "recado",
-    Date.now(),
-    crypto.randomUUID().slice(0, 8),
-  ].join("-") + `.${safeExtension}`;
-
-  const filePath = path.join(
-    uploadDirectory,
-    filename,
-  );
-
-  const buffer = Buffer.from(
-    await file.arrayBuffer(),
-  );
-
-  await writeFile(filePath, buffer);
-
-  return filename;
-}
-
-async function removeUploadedImage(
-  filename?: string | null,
-) {
-  if (!filename) {
-    return;
-  }
-
-  const filePath = path.join(
-    getUploadDirectory(),
-    filename,
-  );
-
-  try {
-    await fs.access(filePath);
-    await rm(filePath);
-  } catch {
-    // Arquivo inexistente: não há nada para remover.
-  }
 }
 
 export async function GET(req: NextRequest) {
@@ -260,6 +184,7 @@ export async function GET(req: NextRequest) {
 
     const formatted = recados.map((recado) => ({
       ...recado,
+      imagens: getStoredImageKeys(recado.imagens, recado.imagem),
       unidadeIds: recado.unidades.map(
         (item) => item.unidadeId,
       ),
@@ -285,7 +210,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  let uploadedImage: string | null = null;
+  let uploadedImages: string[] = [];
 
   try {
     const user = await getApiUser(req);
@@ -313,6 +238,7 @@ export async function POST(req: NextRequest) {
       hasApiRole(user, "MESSAGEONLY") &&
       !hasApiRole(user, "OWNER") &&
       !hasApiRole(user, "ADMIN") &&
+      !hasApiRole(user, "MESSAGEADMIN") &&
       !hasApiRole(user, "MESSAGENEWS");
 
     if (isOnlyMessageRole) {
@@ -410,12 +336,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const imageFile = formData.get("imagem");
-
-    uploadedImage = await saveUploadedImage(
-      imageFile instanceof File
-        ? imageFile
-        : null,
+    uploadedImages = await saveUploadedImages(
+      getUploadedImages(formData),
+      "recados",
     );
 
     const principalUnitId = unitIds[0];
@@ -425,7 +348,8 @@ export async function POST(req: NextRequest) {
         titulo: title,
         conteudo: content,
         unidadeId: principalUnitId,
-        imagem: uploadedImage,
+        imagem: uploadedImages[0] ?? null,
+        imagens: uploadedImages,
         unidades: {
           create: unitIds.map((unitId) => ({
             unidadeId: unitId,
@@ -460,6 +384,7 @@ export async function POST(req: NextRequest) {
         },
       },
     });
+    uploadedImages = [];
 
     await logAudit(
       recado.id,
@@ -472,10 +397,9 @@ export async function POST(req: NextRequest) {
         conteudo: content,
         unidadeIds: unitIds,
         categoriaIds: categoryIds,
-        imagem: uploadedImage,
+        imagens: recado.imagens,
       },
     );
-
     return NextResponse.json(
       {
         ...recado,
@@ -488,8 +412,8 @@ export async function POST(req: NextRequest) {
       },
     );
   } catch (error) {
-    if (uploadedImage) {
-      await removeUploadedImage(uploadedImage);
+    if (uploadedImages.length > 0) {
+      await removeUploadedImages(uploadedImages, "recados");
     }
 
     console.error(
@@ -510,7 +434,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  let newUploadedImage: string | null = null;
+  let uploadedImages: string[] = [];
 
   try {
     const user = await getApiUser(req);
@@ -538,6 +462,7 @@ export async function PUT(req: NextRequest) {
       hasApiRole(user, "MESSAGEONLY") &&
       !hasApiRole(user, "OWNER") &&
       !hasApiRole(user, "ADMIN") &&
+      !hasApiRole(user, "MESSAGEADMIN") &&
       !hasApiRole(user, "MESSAGENEWS");
 
     if (isOnlyMessageRole) {
@@ -681,22 +606,33 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const removeImage =
-      formData.get("removerImagem") === "true";
-    let image = recadoAntigo.imagem;
+    const imagensAntigas = getStoredImageKeys(
+      recadoAntigo.imagens,
+      recadoAntigo.imagem,
+    );
+    uploadedImages = await saveUploadedImages(
+      getUploadedImages(formData),
+      "recados",
+    );
 
-    const imageFile = formData.get("imagem");
+    const contractDefined =
+      formData.get("imagensMantidasDefinidas") === "true";
+    let imagens = contractDefined
+      ? getRetainedImageKeys(formData, imagensAntigas)
+      : imagensAntigas;
 
-    if (imageFile instanceof File &&
-        imageFile.size > 0) {
-      newUploadedImage = await saveUploadedImage(
-        imageFile,
-      );
-
-      image = newUploadedImage;
-    } else if (removeImage) {
-      image = null;
+    if (!contractDefined && uploadedImages.length > 0) {
+      imagens = [];
+    } else if (
+      !contractDefined &&
+      formData.get("removerImagem") === "true"
+    ) {
+      imagens = [];
     }
+
+    imagens = [...imagens, ...uploadedImages];
+    validateImageCount(imagens.length);
+    const image = imagens[0] ?? null;
 
     const oldData = {
       titulo: recadoAntigo.titulo,
@@ -704,6 +640,7 @@ export async function PUT(req: NextRequest) {
       unidadeId: recadoAntigo.unidadeId,
       unidadeIds: antigosUnitIds,
       imagem: recadoAntigo.imagem,
+      imagens: imagensAntigas,
       categoriaIds: recadoAntigo.categorias.map(
         (categoria) => categoria.id,
       ),
@@ -720,6 +657,7 @@ export async function PUT(req: NextRequest) {
         conteudo: content,
         unidadeId: principalUnitId,
         imagem: image,
+        imagens,
         unidades: {
           deleteMany: {},
           create: unitIds.map((unitId) => ({
@@ -756,9 +694,11 @@ export async function PUT(req: NextRequest) {
       },
     });
 
-    if (recadoAntigo.imagem !== image) {
-      await removeUploadedImage(recadoAntigo.imagem);
-    }
+    uploadedImages = [];
+    await removeUploadedImages(
+      imagensAntigas.filter((filename) => !imagens.includes(filename)),
+      "recados",
+    );
 
     await logAudit(
       recado.id,
@@ -771,7 +711,7 @@ export async function PUT(req: NextRequest) {
         conteudo: content,
         unidadeIds: unitIds,
         categoriaIds: categoryIds,
-        imagem: image,
+        imagens,
       },
     );
 
@@ -787,8 +727,8 @@ export async function PUT(req: NextRequest) {
       },
     );
   } catch (error) {
-    if (newUploadedImage) {
-      await removeUploadedImage(newUploadedImage);
+    if (uploadedImages.length > 0) {
+      await removeUploadedImages(uploadedImages, "recados");
     }
 
     console.error(

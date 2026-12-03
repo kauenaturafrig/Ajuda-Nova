@@ -33,6 +33,7 @@ interface Recado {
   titulo: string;
   conteudo: string;
   imagem?: string | null;
+  imagens: string[];
   unidadeId: number;
   unidade: { id: number; nome: string };
   unidades: Array<{
@@ -93,12 +94,8 @@ function tipoDe(qtdUnidades: number): Tipo {
   return "global";
 }
 
-function getImagemUrl(recado: Recado) {
-  if (!recado.imagem) return "";
-  const version = recado.updatedAt
-    ? new Date(recado.updatedAt).getTime()
-    : new Date(recado.createdAt).getTime();
-  return `/admin/api/uploads/recados/${recado.imagem}?v=${version}`;
+function getImagemUrl(filename: string) {
+  return `/admin/api/uploads/recados/${filename}`;
 }
 
 function startOfDay(d: Date) {
@@ -220,7 +217,11 @@ function RecadoCard({
 }) {
   const tipo = TIPOS[recado.tipo];
   const principal = recado.categorias?.[0];
-  const imagemUrl = getImagemUrl(recado);
+  const imageKeys = recado.imagens?.length
+    ? recado.imagens
+    : recado.imagem
+      ? [recado.imagem]
+      : [];
   const novo = now.getTime() - recado.data.getTime() <= NOVO_DIAS * DIA_MS;
   const longo =
     recado.conteudo.length > 200 || recado.conteudo.split("\n").length > 3;
@@ -349,24 +350,29 @@ function RecadoCard({
       </div>
 
       {/* Imagem */}
-      {recado.imagem && (
-        <button
-          type="button"
-          onClick={() => onImagem(imagemUrl)}
-          aria-label={`Ampliar imagem de ${recado.titulo}`}
-          className="relative h-48 w-full shrink-0 cursor-zoom-in overflow-hidden bg-gray-100 dark:bg-neutral-800 sm:h-auto sm:min-h-[9rem] sm:w-56"
-        >
-          <Image
-            src={imagemUrl}
-            alt={recado.titulo}
-            fill
-            sizes="(max-width: 640px) 100vw, 224px"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          />
-          <span className="absolute right-3 top-3 rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <Maximize2 className="h-4 w-4" />
-          </span>
-        </button>
+      {imageKeys.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 p-4 pt-0 sm:grid-cols-3">
+          {imageKeys.map((filename, index) => (
+            <button
+              key={filename}
+              type="button"
+              onClick={() => onImagem(getImagemUrl(filename))}
+              aria-label={`Ampliar imagem ${index + 1} de ${recado.titulo}`}
+              className="group/image relative aspect-video cursor-zoom-in overflow-hidden rounded-lg bg-gray-100 dark:bg-neutral-800"
+            >
+              <Image
+                src={getImagemUrl(filename)}
+                alt={`${recado.titulo} - imagem ${index + 1}`}
+                fill
+                sizes="(max-width: 640px) 50vw, 300px"
+                className="object-cover transition-transform duration-500 ease-out group-hover/image:scale-105"
+              />
+              <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity group-hover/image:opacity-100">
+                <Maximize2 className="h-3.5 w-3.5" />
+              </span>
+            </button>
+          ))}
+        </div>
       )}
     </article>
   );

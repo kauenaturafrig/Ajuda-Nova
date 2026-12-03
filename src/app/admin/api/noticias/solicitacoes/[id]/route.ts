@@ -1,10 +1,11 @@
 //src/app/admin/api/noticias/solicitacoes/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
-import { rm } from "fs/promises";
-import fs from "fs/promises";
 
 import { prisma } from "@/src/lib/prisma";
+import {
+  getStoredImageKeys,
+  removeUploadedImages,
+} from "@/src/lib/media-storage";
 import {
   getApiUser,
   hasApiRole,
@@ -37,35 +38,6 @@ function parseCategoriaIds(value: string | null): number[] {
     )];
   } catch {
     return [];
-  }
-}
-
-function getUploadDirectory() {
-  return path.join(
-    process.cwd(),
-    "storage",
-    "uploads",
-    "noticias",
-  );
-}
-
-async function apagarArquivo(
-  nome?: string | null,
-) {
-  if (!nome) {
-    return;
-  }
-
-  const filePath = path.join(
-    getUploadDirectory(),
-    nome,
-  );
-
-  try {
-    await fs.access(filePath);
-    await rm(filePath);
-  } catch {
-    // Arquivo inexistente.
   }
 }
 
@@ -114,6 +86,7 @@ export async function PUT(
     const canReview =
       hasApiRole(user, "OWNER") ||
       hasApiRole(user, "ADMIN") ||
+      hasApiRole(user, "NEWSADMIN") ||
       hasApiRole(user, "MESSAGENEWS");
 
     if (!canReview) {
@@ -174,6 +147,7 @@ export async function PUT(
     const adminOnlyUnit =
       hasApiRole(user, "ADMIN") &&
       !hasApiRole(user, "OWNER") &&
+      !hasApiRole(user, "NEWSADMIN") &&
       !hasApiRole(user, "MESSAGENEWS");
 
     if (
@@ -211,11 +185,13 @@ export async function PUT(
         : null;
 
     if (acao === "recusar") {
-      if (solicitacao.imagem) {
-        await apagarArquivo(
+      await removeUploadedImages(
+        getStoredImageKeys(
+          solicitacao.imagensNovas,
           solicitacao.imagem,
-        );
-      }
+        ),
+        "noticias",
+      );
 
       const atualizada =
         await prisma.solicitacaoGerenciamento.update(
@@ -286,12 +262,17 @@ export async function PUT(
     }
 
     if (solicitacao.tipo === "CREATE") {
+      const imagens = getStoredImageKeys(
+        solicitacao.imagens,
+        solicitacao.imagem,
+      );
       const noticia =
         await prisma.noticia.create({
           data: {
             titulo: solicitacao.titulo!,
             conteudo: solicitacao.conteudo!,
-            imagem: solicitacao.imagem,
+            imagem: imagens[0] ?? null,
+            imagens,
             categorias:
               solicitacao.categoriaIds === null
                 ? undefined
@@ -310,7 +291,7 @@ export async function PUT(
         {
           titulo: solicitacao.titulo,
           conteudo: solicitacao.conteudo,
-          imagem: solicitacao.imagem,
+          imagens,
           categoriaIds,
           origemSolicitacaoId:
             solicitacao.id,
@@ -346,14 +327,18 @@ export async function PUT(
         );
       }
 
-      let imagemFinal =
-        noticiaAntes.imagem;
-
-      if (solicitacao.imagem) {
-        imagemFinal = solicitacao.imagem;
-      } else if (solicitacao.imagemAntiga === "") {
-        imagemFinal = null;
-      }
+      const imagensAntigas = getStoredImageKeys(
+        noticiaAntes.imagens,
+        noticiaAntes.imagem,
+      );
+      const imagensFinais = Array.isArray(solicitacao.imagens)
+        ? getStoredImageKeys(solicitacao.imagens)
+        : solicitacao.imagem
+          ? [solicitacao.imagem]
+          : solicitacao.imagemAntiga === ""
+            ? []
+            : imagensAntigas;
+      const imagemFinal = imagensFinais[0] ?? null;
 
       await prisma.noticia.update({
         where: {
@@ -363,6 +348,7 @@ export async function PUT(
           titulo: solicitacao.titulo!,
           conteudo: solicitacao.conteudo!,
           imagem: imagemFinal,
+          imagens: imagensFinais,
           categorias:
             solicitacao.categoriaIds === null
               ? undefined
@@ -372,9 +358,12 @@ export async function PUT(
         },
       });
 
-      if (noticiaAntes.imagem !== imagemFinal) {
-        await apagarArquivo(noticiaAntes.imagem);
-      }
+      await removeUploadedImages(
+        imagensAntigas.filter(
+          (filename) => !imagensFinais.includes(filename),
+        ),
+        "noticias",
+      );
 
       await logAudit(
         noticiaAntes.id,
@@ -385,12 +374,14 @@ export async function PUT(
           titulo: noticiaAntes.titulo,
           conteudo: noticiaAntes.conteudo,
           imagem: noticiaAntes.imagem,
+          imagens: imagensAntigas,
           categoriaIds: noticiaAntes.categorias.map((categoria) => categoria.id),
         },
         {
           titulo: solicitacao.titulo,
           conteudo: solicitacao.conteudo,
           imagem: imagemFinal,
+          imagens: imagensFinais,
           categoriaIds,
           origemSolicitacaoId:
             solicitacao.id,
@@ -412,9 +403,11 @@ export async function PUT(
         });
 
       if (noticiaAntes) {
-        await apagarArquivo(
+        const imagensAntigas = getStoredImageKeys(
+          noticiaAntes.imagens,
           noticiaAntes.imagem,
         );
+        await removeUploadedImages(imagensAntigas, "noticias");
 
         await logAudit(
           noticiaAntes.id,
@@ -425,6 +418,7 @@ export async function PUT(
             titulo: noticiaAntes.titulo,
             conteudo: noticiaAntes.conteudo,
             imagem: noticiaAntes.imagem,
+            imagens: imagensAntigas,
           },
           {
             origemSolicitacaoId:
@@ -548,11 +542,13 @@ export async function DELETE(
       );
     }
 
-    if (solicitacao.imagem) {
-      await apagarArquivo(
+    await removeUploadedImages(
+      getStoredImageKeys(
+        solicitacao.imagensNovas,
         solicitacao.imagem,
-      );
-    }
+      ),
+      "noticias",
+    );
 
     await prisma.solicitacaoGerenciamento.update({
       where: {

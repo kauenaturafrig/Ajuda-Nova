@@ -1,7 +1,7 @@
 //src/app/api/uploads/recados/[filename]/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import path from "path";
 import { readFile, access } from "fs/promises";
+import { getMediaFilePath } from "@/src/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -12,17 +12,7 @@ export async function GET(
   try {
     const { filename } = await params;
 
-    const filePath = path.join(
-      process.cwd(),
-      "storage",
-      "uploads",
-      "recados",
-      filename
-    );
-
-    console.log("GET /admin/api/uploads/recados chamado");
-    console.log("filename:", filename);
-    console.log("IMG PATH:", filePath);
+    const filePath = getMediaFilePath("recados", filename);
 
     await access(filePath);
 
@@ -42,9 +32,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": contentTypeMap[ext] || "application/octet-stream",
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
+        "Cache-Control": "public, max-age=31536000, immutable",
       },
     });
   } catch (err) {

@@ -3,6 +3,7 @@
 import { prisma } from "@/src/lib/prisma";
 import { requirePageRoles } from "@/src/lib/permissions";
 import { PAGE_ROLES } from "@/src/lib/role-permissions";
+import { getStoredImageKeys } from "@/src/lib/image-keys";
 import SolicitacoesClient from "./solicitacoes-client";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,10 @@ export default async function SolicitacoesPage() {
   };
 
   if (!canSeeAll) {
-    if (user.roles.includes("ADMIN")) {
+    if (
+      user.roles.includes("ADMIN") ||
+      user.roles.includes("MESSAGEADMIN")
+    ) {
       if (user.unidadeId === null) {
         return null;
       }
@@ -99,6 +103,10 @@ export default async function SolicitacoesPage() {
           )
         : [],
       imagem: solicitacao.imagem,
+      imagens: getStoredImageKeys(
+        solicitacao.imagens,
+        solicitacao.imagem,
+      ),
       imagemAntiga:
         solicitacao.imagemAntiga,
       solicitanteId:
