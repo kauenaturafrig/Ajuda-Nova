@@ -287,6 +287,32 @@ export default function NoticiasPublica({
                   : noticia.imagem
                     ? [noticia.imagem]
                     : [];
+                const imageGridColumns =
+                  imageKeys.length === 1
+                    ? "grid-cols-1"
+                    : imageKeys.length === 2
+                      ? "grid-cols-2"
+                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
+                const imageButtons = imageKeys.map((filename, index) => (
+                  <button
+                    key={filename}
+                    type="button"
+                    onClick={() => abrirImagem(getImagemUrl(filename))}
+                    aria-label={`Ampliar imagem ${index + 1} de ${noticia.titulo}`}
+                    className="group/image relative aspect-video overflow-hidden rounded-xl bg-gray-100 text-left dark:bg-neutral-800"
+                  >
+                    <Image
+                      src={getImagemUrl(filename)}
+                      alt={`${noticia.titulo} - imagem ${index + 1}`}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover/image:scale-[1.03]"
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    />
+                    <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white opacity-0 transition-opacity group-hover/image:opacity-100 group-focus-visible/image:opacity-100">
+                      <Maximize2 className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
+                ));
                 const principal = noticia.categorias?.[0];
                 const data = new Date(noticia.createdAt);
                 const novo =
@@ -310,96 +336,91 @@ export default function NoticiasPublica({
                           : undefined
                       }
                     />
-                    <div className="flex min-w-0 flex-1 flex-col p-5 pl-6">
-                      <div className="mb-2 flex flex-wrap items-center gap-2">
-                        {novo && (
-                          <span className="rounded-md bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400">
-                            Nova
-                          </span>
-                        )}
-                        {(noticia.categorias ?? []).map((categoria) => {
-                          const cores = categoriaCores(categoria.cor);
-                          return (
-                            <span
-                              key={categoria.id}
-                              className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-                              style={{
-                                backgroundColor: cores.soft,
-                                color: cores.solid,
-                              }}
-                            >
-                              {categoria.nome}
+                    <div
+                      className={`flex min-w-0 flex-1 flex-col p-5 pl-6 ${
+                        imageKeys.length === 1
+                          ? "sm:flex-row sm:items-start"
+                          : ""
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex flex-wrap items-center gap-2">
+                          {novo && (
+                            <span className="rounded-md bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                              Nova
                             </span>
-                          );
-                        })}
-                        <span className="ml-auto flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                          <Clock className="h-3.5 w-3.5" />
-                          {data.toLocaleDateString("pt-BR")} ·{" "}
-                          {data.toLocaleTimeString("pt-BR", {
-                            hour: "2-digit",
-                            minute: "2-digit",
+                          )}
+                          {(noticia.categorias ?? []).map((categoria) => {
+                            const cores = categoriaCores(categoria.cor);
+                            return (
+                              <span
+                                key={categoria.id}
+                                className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                                style={{
+                                  backgroundColor: cores.soft,
+                                  color: cores.solid,
+                                }}
+                              >
+                                {categoria.nome}
+                              </span>
+                            );
                           })}
-                        </span>
+                          <span className="ml-auto flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+                            <Clock className="h-3.5 w-3.5" />
+                            {data.toLocaleDateString("pt-BR")} ·{" "}
+                            {data.toLocaleTimeString("pt-BR", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        </div>
+
+                        <h2 className="text-lg font-bold leading-snug text-gray-900 dark:text-white">
+                          {noticia.titulo}
+                        </h2>
+
+                        <p
+                          className={`mt-1.5 whitespace-pre-line text-sm leading-relaxed text-gray-600 dark:text-gray-300 ${
+                            expandido ? "" : "line-clamp-4"
+                          }`}
+                        >
+                          {noticia.conteudo}
+                        </p>
+                        {longo && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandidos((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(noticia.id)) next.delete(noticia.id);
+                                else next.add(noticia.id);
+                                return next;
+                              })
+                            }
+                            aria-expanded={expandido}
+                            className="mt-2 inline-flex w-fit items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
+                          >
+                            {expandido ? "Ler menos" : "Ler notícia completa"}
+                            <ChevronDown
+                              className={`h-4 w-4 transition-transform ${
+                                expandido ? "rotate-180" : ""
+                              }`}
+                            />
+                          </button>
+                        )}
                       </div>
 
-                      <h2 className="text-lg font-bold leading-snug text-gray-900 dark:text-white">
-                        {noticia.titulo}
-                      </h2>
-
-                      <p
-                        className={`mt-1.5 whitespace-pre-line text-sm leading-relaxed text-gray-600 dark:text-gray-300 ${
-                          expandido ? "" : "line-clamp-4"
-                        }`}
-                      >
-                        {noticia.conteudo}
-                      </p>
-                      {longo && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandidos((prev) => {
-                              const next = new Set(prev);
-                              if (next.has(noticia.id)) next.delete(noticia.id);
-                              else next.add(noticia.id);
-                              return next;
-                            })
-                          }
-                          aria-expanded={expandido}
-                          className="mt-2 inline-flex w-fit items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
-                        >
-                          {expandido ? "Ler menos" : "Ler notícia completa"}
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform ${
-                              expandido ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
+                      {imageKeys.length === 1 && (
+                        <div className="mt-4 grid w-full grid-cols-1 gap-2 sm:ml-4 sm:mt-0 sm:w-1/3 sm:min-w-[14rem] sm:shrink-0">
+                          {imageButtons}
+                        </div>
                       )}
 
-                      {imageKeys.length > 0 && (
-                        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                          {imageKeys.map((filename, index) => (
-                            <button
-                              key={filename}
-                              type="button"
-                              onClick={() =>
-                                abrirImagem(getImagemUrl(filename))
-                              }
-                              aria-label={`Ampliar imagem ${index + 1} de ${noticia.titulo}`}
-                              className="group/image relative aspect-video overflow-hidden rounded-xl bg-gray-100 text-left dark:bg-neutral-800"
-                            >
-                              <Image
-                                src={getImagemUrl(filename)}
-                                alt={`${noticia.titulo} - imagem ${index + 1}`}
-                                fill
-                                className="object-cover transition-transform duration-300 group-hover/image:scale-[1.03]"
-                                sizes="(max-width: 768px) 50vw, 300px"
-                              />
-                              <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white">
-                                <Maximize2 className="h-3.5 w-3.5" />
-                              </span>
-                            </button>
-                          ))}
+                      {imageKeys.length > 1 && (
+                        <div
+                          className={`mt-4 grid gap-2 sm:gap-3 ${imageGridColumns}`}
+                        >
+                          {imageButtons}
                         </div>
                       )}
                     </div>

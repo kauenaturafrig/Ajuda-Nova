@@ -260,7 +260,7 @@ function SistemaIcon({ sistema }: { sistema: Sistema }) {
     <span
       aria-hidden="true"
       className={[
-        "flex h-11 w-11 shrink-0 items-center justify-center",
+        "flex h-8 w-8 shrink-0 items-center justify-center lg:h-11 lg:w-11 [@media(max-height:800px)]:h-8 [@media(max-height:800px)]:w-8 [@media(min-width:1024px)_and_(max-height:600px)]:h-6 [@media(min-width:1024px)_and_(max-height:600px)]:w-6",
         "overflow-hidden rounded-lg shadow-sm",
         "transition-transform duration-300",
         "group-hover:scale-105",
@@ -300,8 +300,8 @@ function SectionHeader({
   linkLabel?: string;
 }) {
   return (
-    <div className="mb-3 flex shrink-0 items-center justify-between gap-3">
-      <h2 className="text-base font-bold text-gray-900 dark:text-white">
+    <div className="mb-3 flex shrink-0 items-center justify-between gap-3 [@media(min-width:1024px)_and_(max-height:600px)]:mb-1">
+      <h2 className="text-base font-bold text-gray-900 dark:text-white [@media(min-width:1024px)_and_(max-height:600px)]:text-sm">
         {title}
       </h2>
 
@@ -318,9 +318,19 @@ function SectionHeader({
   );
 }
 
-function EmptyState({ text }: { text: string }) {
+function EmptyState({
+  text,
+  compact = false,
+}: {
+  text: string;
+  compact?: boolean;
+}) {
   return (
-    <p className="rounded-xl border border-dashed border-gray-200 py-8 text-center text-sm text-gray-400 dark:border-neutral-800 dark:text-gray-500">
+    <p
+      className={`rounded-xl border border-dashed border-gray-200 py-8 text-center text-sm text-gray-400 dark:border-neutral-800 dark:text-gray-500 ${
+        compact ? "[@media(max-height:800px)]:py-3" : ""
+      }`}
+    >
       {text}
     </p>
   );
@@ -488,7 +498,7 @@ function GlobalSearch({ ramais }: { ramais: RamalItem[] }) {
         aria-controls="busca-global"
         aria-autocomplete="list"
         placeholder="Buscar ramal, pessoa, sistema ou manual..."
-        className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-11 pr-20 text-sm text-gray-900 shadow-sm transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-emerald-500/50 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 dark:border-neutral-800 dark:bg-neutral-500/60 dark:text-white dark:hover:border-neutral-700"
+        className="w-full rounded-xl border border-gray-200 bg-white py-2.5 pl-11 pr-20 text-sm text-gray-900 shadow-sm transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-emerald-500/50 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 dark:border-neutral-800 dark:bg-neutral-500/60 dark:text-white dark:hover:border-neutral-700 [@media(min-width:1024px)_and_(max-height:600px)]:py-1.5"
       />
 
       <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-[0.6875rem] font-semibold text-gray-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-400 sm:block">
@@ -567,7 +577,7 @@ function TopBar({
         <Link
           href="/recados"
           aria-label="Recados"
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm transition-all duration-200 hover:border-gray-300 hover:text-gray-900 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-500/60 dark:text-gray-300 dark:hover:text-white"
+          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm transition-all duration-200 hover:border-gray-300 hover:text-gray-900 hover:shadow-md dark:border-neutral-800 dark:bg-neutral-500/60 dark:text-gray-300 dark:hover:text-white [@media(min-width:1024px)_and_(max-height:600px)]:h-8 [@media(min-width:1024px)_and_(max-height:600px)]:w-8"
         >
           <Bell className="h-[1.125rem] w-[1.125rem]" />
           {recadosNovos > 0 && (
@@ -609,11 +619,11 @@ function Greeting({
 
   return (
     <section className="shrink-0">
-      <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white 2xl:text-3xl">
+      <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white 2xl:text-3xl [@media(min-width:1024px)_and_(max-height:600px)]:text-lg">
         {saudacao}!
       </h1>
 
-      <p className="mt-1 min-h-6 text-sm text-gray-500 dark:text-gray-400 sm:text-base">
+      <p className="mt-1 min-h-6 text-sm text-gray-500 dark:text-gray-400 sm:text-base [@media(min-width:1024px)_and_(max-height:600px)]:mt-0 [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:text-xs">
         {now && (
           <>
             Você tem{" "}
@@ -644,28 +654,28 @@ function Greeting({
 
 function SistemasCard() {
   const tile =
-    "group flex min-w-0 items-center gap-3 rounded-xl border border-gray-100 bg-white p-2.5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-gray-200 hover:bg-gray-50/60 hover:shadow-md hover:shadow-gray-200/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-neutral-800 dark:bg-[#111a2d] dark:hover:border-neutral-700 dark:hover:bg-neutral-500/60 dark:hover:shadow-none";
+    "group flex min-w-0 items-center gap-2 rounded-xl border border-gray-100 bg-white p-1.5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-gray-200 hover:bg-gray-50/60 hover:shadow-md hover:shadow-gray-200/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-neutral-800 dark:bg-[#111a2d] dark:hover:border-neutral-700 dark:hover:bg-neutral-500/60 dark:hover:shadow-none sm:p-2 lg:gap-3 lg:p-2.5 [@media(max-height:800px)]:p-1.5 [@media(min-width:1024px)_and_(max-height:600px)]:gap-1 [@media(min-width:1024px)_and_(max-height:600px)]:p-1";
 
   return (
-    <section className={`${card} shrink-0`}>
+    <section className={`${card} shrink-0 [@media(max-height:800px)]:p-2 [@media(min-width:1024px)_and_(max-height:600px)]:p-1`}>
       <SectionHeader
         title="Acesso rápido aos sistemas"
         href="/links-uteis"
         linkLabel="Ver todos os links"
       />
 
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-1.5 sm:gap-2 md:grid-cols-3 lg:grid-cols-6 [@media(max-height:800px)]:gap-1.5 [@media(min-width:1024px)_and_(max-height:600px)]:gap-1">
         {sistemas.map((sistema) => {
           const content = (
             <>
               <SistemaIcon sistema={sistema} />
 
               <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
+                <span className="block truncate text-xs font-semibold text-gray-900 dark:text-white lg:text-sm">
                   {sistema.name}
                 </span>
 
-                <span className="block truncate text-xs text-gray-500 dark:text-gray-400">
+                <span className="block truncate text-[10px] text-gray-500 dark:text-gray-400 lg:text-xs">
                   {sistema.subtitle}
                 </span>
               </span>
@@ -939,15 +949,15 @@ function AgendaCard({
   }, [eventos, now]);
 
   return (
-    <section className={`${card} min-w-0`}>
+    <section className={`${card} min-w-0 [@media(max-height:800px)]:p-2 [@media(min-width:1024px)_and_(max-height:600px)]:flex [@media(min-width:1024px)_and_(max-height:600px)]:h-full [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex-col [@media(min-width:1024px)_and_(max-height:600px)]:overflow-hidden`}>
       <SectionHeader title="Agenda" href="/agenda" linkLabel="Agenda completa" />
 
       {!now ? (
         <ListSkeleton />
       ) : proximos.length === 0 ? (
-        <EmptyState text="Nenhum evento agendado." />
+        <EmptyState text="Nenhum evento agendado." compact />
       ) : (
-        <ul className="flex flex-col gap-0.5">
+        <ul className="flex flex-col gap-0.5 [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex-1 [@media(min-width:1024px)_and_(max-height:600px)]:overflow-y-auto">
           {proximos.map((ev) => {
             const d = new Date(ev.data);
             const hoje = startOfDay(d) === startOfDay(now);
@@ -961,10 +971,10 @@ function AgendaCard({
               <li key={ev.id}>
                 <Link
                   href="/agenda"
-                  className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-neutral-500/60"
+                  className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-neutral-500/60 sm:py-1.5 [@media(max-height:800px)]:py-1"
                 >
                   <span
-                    className={`flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 ${
+                    className={`flex h-8 w-8 shrink-0 flex-col items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10 [@media(max-height:800px)]:h-8 [@media(max-height:800px)]:w-8 ${
                       hoje
                         ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/20"
                         : "border border-gray-200 text-gray-700 dark:border-neutral-700 dark:text-gray-200"
@@ -977,7 +987,7 @@ function AgendaCard({
                     >
                       {hoje ? "Hoje" : semana}
                     </span>
-                    <span className="text-lg font-bold leading-none">
+                    <span className="text-base font-bold leading-none lg:text-lg">
                       {d.getDate()}
                     </span>
                   </span>
@@ -1030,40 +1040,40 @@ function RamaisCard({
   }
 
   return (
-    <section className={`${card} min-w-0`}>
+    <section className={`${card} min-w-0 [@media(max-height:800px)]:p-2 [@media(min-width:1024px)_and_(max-height:600px)]:flex [@media(min-width:1024px)_and_(max-height:600px)]:h-full [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex-col [@media(min-width:1024px)_and_(max-height:600px)]:overflow-hidden`}>
       <SectionHeader
         title="Ramais da unidade"
         href="/ramais"
         linkLabel="Lista completa"
       />
 
-      <form onSubmit={onSubmit} className="relative mb-2">
+      <form onSubmit={onSubmit} className="relative mb-1 sm:mb-2 [@media(max-height:800px)]:mb-1">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
           placeholder="Nome, setor ou número"
-          className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-10 pr-3 text-sm text-gray-900 transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-emerald-500/50 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 dark:border-neutral-800 dark:bg-neutral-500/60 dark:text-white dark:hover:border-neutral-700"
+          className="w-full rounded-xl border border-gray-200 bg-white py-1.5 pl-10 pr-3 text-sm text-gray-900 transition-all duration-200 placeholder:text-gray-400 hover:border-gray-300 focus:border-emerald-500/50 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 dark:border-neutral-800 dark:bg-neutral-500/60 dark:text-white dark:hover:border-neutral-700 sm:py-2 [@media(max-height:800px)]:py-1.5 [@media(min-width:1024px)_and_(max-height:600px)]:py-1"
         />
       </form>
 
       {ramais.length === 0 ? (
-        <p className="py-6 text-center text-xs text-gray-400 dark:text-gray-500">
+        <p className="py-2 text-center text-xs text-gray-400 dark:text-gray-500 sm:py-6 [@media(max-height:800px)]:py-2">
           {temUnidade
             ? "Nenhum ramal cadastrado para a sua unidade."
             : "Não foi possível identificar a sua unidade."}
         </p>
       ) : lista.length === 0 ? (
-        <p className="py-6 text-center text-xs text-gray-400 dark:text-gray-500">
+        <p className="py-2 text-center text-xs text-gray-400 dark:text-gray-500 sm:py-6 [@media(max-height:800px)]:py-2">
           Nenhum ramal encontrado.
         </p>
       ) : (
-        <ul className="divide-y divide-dashed divide-gray-200 dark:divide-neutral-800">
+        <ul className="divide-y divide-dashed divide-gray-200 dark:divide-neutral-800 [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex-1 [@media(min-width:1024px)_and_(max-height:600px)]:overflow-y-auto">
           {lista.map((r) => (
             <li key={r.id}>
               <Link
                 href={`/ramais?busca=${encodeURIComponent(r.nome)}`}
-                className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-neutral-500/60"
+                className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-neutral-500/60 sm:py-1.5 [@media(max-height:800px)]:py-1"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
@@ -1114,19 +1124,19 @@ function AniversariantesCard({
   }, [aniversariantes, now]);
 
   return (
-    <section className={`${card} min-w-0`}>
+    <section className={`${card} min-w-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex [@media(min-width:1024px)_and_(max-height:600px)]:h-full [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex-col [@media(min-width:1024px)_and_(max-height:600px)]:overflow-hidden`}>
       <SectionHeader title="Próximos aniversários" />
 
       {!now ? (
         <ListSkeleton />
       ) : (
-        <ul className="flex flex-col gap-0.5">
+        <ul className="flex flex-col gap-0.5 [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex-1 [@media(min-width:1024px)_and_(max-height:600px)]:overflow-y-auto">
           {proximos.map((a) => (
             <li
               key={a.id}
-              className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-neutral-800/60"
+              className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-neutral-800/60 [@media(min-width:1024px)_and_(max-height:600px)]:py-1"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-800 transition-transform duration-300 group-hover:scale-105 dark:bg-amber-500/15 dark:text-amber-300">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-800 transition-transform duration-300 group-hover:scale-105 dark:bg-amber-500/15 dark:text-amber-300 [@media(min-width:1024px)_and_(max-height:600px)]:h-6 [@media(min-width:1024px)_and_(max-height:600px)]:w-6">
                 {iniciais(a.nome)}
               </span>
 
@@ -1178,8 +1188,8 @@ export default function DashboardPage({
   return (
     // Em telas grandes ocupa exatamente a altura da janela (sem scroll).
     // Se a janela for muito baixa, a página rola normalmente em vez de cortar.
-    <div className="flex min-h-dvh flex-col px-4 py-4 sm:px-6 lg:h-dvh lg:min-h-0 lg:px-8 lg:py-2">
-      <div className="mx-auto flex min-h-0 w-full flex-1 flex-col gap-3">
+    <div className="flex min-h-dvh flex-col px-4 py-4 sm:px-6 lg:h-dvh lg:min-h-0 lg:px-8 lg:py-2 [@media(max-height:800px)]:py-1">
+      <div className="mx-auto flex min-h-0 w-full flex-1 flex-col gap-3 [@media(max-height:800px)]:gap-2 [@media(min-width:1024px)_and_(max-height:600px)]:gap-1">
         <TopBar now={now} recadosNovos={recadosNovos} ramais={ramais} />
 
         <Greeting
@@ -1198,7 +1208,7 @@ export default function DashboardPage({
         </div>
 
         <div
-          className={`grid shrink-0 grid-cols-1 gap-3 ${
+          className={`grid shrink-0 grid-cols-1 gap-2 lg:gap-3 [@media(max-height:800px)]:gap-2 [@media(min-width:1024px)_and_(max-height:600px)]:h-40 ${
             temAniversariantes ? "lg:grid-cols-3" : "lg:grid-cols-2"
           }`}
         >

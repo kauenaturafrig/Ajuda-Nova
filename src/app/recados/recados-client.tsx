@@ -351,7 +351,11 @@ function RecadoCard({
 
       {/* Imagem */}
       {imageKeys.length > 0 && (
-        <div className="grid grid-cols-2 gap-2 p-4 pt-0 sm:grid-cols-3">
+        <div
+          className={`grid w-full gap-2 p-4 pt-0 sm:w-1/3 sm:min-w-[14rem] sm:shrink-0 sm:pt-4 ${
+            imageKeys.length === 1 ? "grid-cols-1" : "grid-cols-2"
+          }`}
+        >
           {imageKeys.map((filename, index) => (
             <button
               key={filename}
