@@ -732,7 +732,11 @@ export default function NoticiasClient({
 
                       <div className="flex flex-col sm:flex-row gap-4 items-start">
                         {imageKeys.length > 0 && (
-                          <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-56">
+                          <div
+                            className={`grid w-full shrink-0 gap-2 sm:w-56 ${
+                              imageKeys.length === 1 ? "grid-cols-1" : "grid-cols-2"
+                            }`}
+                          >
                             {imageKeys.map((filename, index) => (
                               <div
                                 key={filename}
