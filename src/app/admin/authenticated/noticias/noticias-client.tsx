@@ -11,6 +11,7 @@ import { categoriaCores } from "@/src/lib/categoria-cor";
 import {
   ArrowLeft,
   Newspaper,
+  Plus,
   UploadCloud,
   Calendar,
   Edit3,
@@ -21,6 +22,7 @@ import {
   Lock,
   ClipboardCheck,
   Info,
+  Search,
 } from "lucide-react";
 import type { AppUserRole } from "@/src/types/user";
 import {
@@ -73,8 +75,11 @@ export default function NoticiasClient({
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [noticias, setNoticias] = useState<Noticia[]>(initialNoticias);
   const [categorias] = useState<Categoria[]>(initialCategorias);
+  const [filtroCategoria, setFiltroCategoria] = useState<number | "todas">("todas");
+  const [search, setSearch] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [pendentesCount, setPendentesCount] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingImagesRef = useRef<PendingImage[]>([]);
@@ -167,12 +172,36 @@ export default function NoticiasClient({
           : [],
     );
     setEditingId(noticia.id);
+    setFormOpen(true);
     setFormData({
       titulo: noticia.titulo,
       conteudo: noticia.conteudo,
       categoriaIds: (noticia.categorias ?? []).map((categoria) => categoria.id),
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleCreate = () => {
+    clearPendingImages();
+    setExistingImages([]);
+    setEditingId(null);
+    setFormData({
+      titulo: "",
+      conteudo: "",
+      categoriaIds: [],
+    });
+    setFormOpen(true);
+  };
+
+  const handleCloseForm = () => {
+    setFormOpen(false);
+    setEditingId(null);
+    setExistingImages([]);
+    clearPendingImages();
+    setFormData({
+      titulo: "",
+      conteudo: "",
+      categoriaIds: [],
+    });
   };
 
   const handleDelete = async (id: number) => {
@@ -279,6 +308,7 @@ export default function NoticiasClient({
       setExistingImages([]);
       clearPendingImages();
       setEditingId(null);
+      setFormOpen(false);
 
       if (isSolicitante) {
         alert("✅ Solicitação enviada! Aguarde a aprovação de um administrador.");
@@ -375,6 +405,30 @@ export default function NoticiasClient({
     updatePendingImages(images.filter((_, itemIndex) => itemIndex !== index));
   };
 
+  const termoBusca = search
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+  const noticiasVisiveis = noticias.filter((noticia) => {
+    const correspondeCategoria =
+      filtroCategoria === "todas" ||
+      (noticia.categorias ?? []).some(
+        (categoria) => categoria.id === filtroCategoria,
+      );
+    const textoBusca = [
+      noticia.titulo,
+      noticia.conteudo,
+      ...(noticia.categorias ?? []).map((categoria) => categoria.nome),
+    ]
+      .join(" ")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+    return correspondeCategoria && textoBusca.includes(termoBusca);
+  });
+
   return (
     <>
       {loading && <LoadingOverlay show={true} />}
@@ -409,7 +463,16 @@ export default function NoticiasClient({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-start gap-2 shrink-0 sm:justify-end">
+            <Button
+              type="button"
+              onClick={handleCreate}
+              className="h-11 gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4" />
+              Nova Notícia
+            </Button>
+
             {(podeRevisarSolicitacoes || isSolicitante) && (
               <Button
                 type="button"
@@ -427,24 +490,29 @@ export default function NoticiasClient({
                 )}
               </Button>
             )}
-            <div className="hidden sm:block opacity-80 dark:opacity-40">
-              <Image
-                src="/assets/images/icons/icons8-news-preto.png"
-                alt="Icon news"
-                width={42}
-                height={42}
-                className="dark:invert"
-              />
-            </div>
           </div>
         </div>
 
-        <section className="mb-8 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-neutral-800/80 dark:bg-[#111a2d] sm:p-7">
+        {formOpen && (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="noticia-form-title"
+          >
+            <button
+              type="button"
+              aria-label="Fechar formulário de notícia"
+              onClick={handleCloseForm}
+              disabled={saving}
+              className="absolute inset-0 bg-black/50 backdrop-blur-md disabled:cursor-not-allowed"
+            />
+            <section className="relative z-10 mb-0 max-h-[92vh] w-full max-w-6xl overflow-y-auto rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl dark:border-neutral-800/80 dark:bg-[#111a2d] sm:p-7">
           <div className="flex items-center justify-between border-b border-gray-100 dark:border-neutral-800/60 pb-4 mb-6">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
               <div>
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2 id="noticia-form-title" className="text-lg font-bold text-gray-900 dark:text-white">
                   {editingId
                     ? isSolicitante
                       ? "Solicitar Edição de Notícia"
@@ -459,26 +527,17 @@ export default function NoticiasClient({
               </div>
             </div>
 
-            {editingId && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setEditingId(null);
-                  setExistingImages([]);
-                  clearPendingImages();
-                  setFormData({
-                    titulo: "",
-                    conteudo: "",
-                    categoriaIds: [],
-                  });
-                }}
-                className="rounded-xl text-xs font-semibold hover:bg-gray-150 dark:hover:bg-neutral-800 text-gray-500"
-              >
-                Cancelar Edição
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={handleCloseForm}
+              disabled={saving}
+              aria-label="Fechar formulário de notícia"
+              className="h-9 w-9 shrink-0 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
 
           {isSolicitante && (
@@ -651,7 +710,17 @@ export default function NoticiasClient({
               </div>
             </div>
 
-            <div className="flex justify-end border-t border-gray-100 dark:border-neutral-800/60 pt-4">
+            <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 dark:border-neutral-800/60 sm:flex-row sm:justify-end">
+              {editingId && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={handleCloseForm}
+                  className="h-10 w-full rounded-xl text-xs font-semibold sm:w-48 bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-500/10"
+                >
+                  Cancelar Edição
+                </Button>
+              )}
               <Button
                 type="submit"
                 disabled={saving}
@@ -661,25 +730,99 @@ export default function NoticiasClient({
               </Button>
             </div>
           </form>
-        </section>
+            </section>
+          </div>
+        )}
 
         <div className="space-y-4">
-          <div className="flex items-center gap-2 px-1">
-            <span className="w-1.5 h-3 rounded-full bg-blue-500" />
-            <h3 className="text-base font-bold text-gray-900 dark:text-white">Feed de Publicações Ativas</h3>
+          <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-1.5 h-3 rounded-full bg-blue-500" />
+              <h3 className="text-base font-bold text-gray-900 dark:text-white">Feed de Publicações Ativas</h3>
+              <span className="text-xs text-gray-400">
+                {noticiasVisiveis.length} de {noticias.length}
+              </span>
+            </div>
+            <div className="relative w-full sm:max-w-sm">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Pesquisar notícias..."
+                aria-label="Pesquisar notícias"
+                className="h-10 rounded-xl border-gray-200 pl-9 text-sm dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 dark:text-white shadow-sm"
+              />
+            </div>
           </div>
 
-          {noticias.length === 0 ? (
+          {categorias.length > 0 && (
+            <div className="flex flex-wrap gap-2 px-1">
+              <button
+                type="button"
+                onClick={() => setFiltroCategoria("todas")}
+                aria-pressed={filtroCategoria === "todas"}
+                className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  filtroCategoria === "todas"
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-gray-200 text-gray-600 hover:border-blue-300 dark:border-neutral-800 dark:text-gray-400"
+                }`}
+              >
+                Todas
+              </button>
+              {categorias.map((categoria) => {
+                const ativa = filtroCategoria === categoria.id;
+                const cores = categoriaCores(categoria.cor);
+
+                return (
+                  <button
+                    key={categoria.id}
+                    type="button"
+                    onClick={() => setFiltroCategoria(categoria.id)}
+                    aria-pressed={ativa}
+                    className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      ativa
+                        ? ""
+                        : "border-gray-200 text-gray-600 hover:border-gray-300 dark:border-neutral-800 dark:text-gray-400"
+                    }`}
+                    style={
+                      ativa
+                        ? {
+                            backgroundColor: cores.soft,
+                            color: cores.solid,
+                            borderColor: cores.border,
+                          }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ backgroundColor: cores.solid }}
+                    />
+                    {categoria.nome}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {noticiasVisiveis.length === 0 ? (
             <div className="text-center py-16 bg-white dark:bg-neutral-900/20 rounded-2xl border border-gray-100 dark:border-neutral-800/80">
               <Newspaper className="w-8 h-8 text-gray-300 dark:text-neutral-700 mx-auto mb-2" />
-              <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">Nenhuma notícia registrada</h4>
+              <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">
+                {noticias.length === 0
+                  ? "Nenhuma notícia registrada"
+                  : "Nenhuma notícia encontrada"}
+              </h4>
               <p className="text-xs text-gray-400 dark:text-gray-500 max-w-xs mx-auto mt-0.5">
-                Crie sua primeira publicação utilizando o formulário acima.
+                {noticias.length === 0
+                  ? "Clique em “Nova Notícia” para criar sua primeira publicação."
+                  : "Ajuste a pesquisa ou selecione outra categoria."}
               </p>
             </div>
           ) : (
             <div className="flex flex-col gap-4">
-              {noticias.map((noticia) => {
+              {noticiasVisiveis.map((noticia) => {
                 const isDeleting = deletingId === noticia.id;
                 const imageKeys = noticia.imagens?.length
                   ? noticia.imagens

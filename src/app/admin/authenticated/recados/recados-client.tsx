@@ -22,6 +22,8 @@ import {
   Lock,
   ClipboardCheck,
   Info,
+  Plus,
+  Search,
 } from "lucide-react";
 import {
   MAX_IMAGE_BATCH_BYTES,
@@ -99,8 +101,10 @@ export default function RecadosClient({
   const [unidades] = useState<Unidade[]>(initialUnidades);
   const [categorias] = useState<Categoria[]>(initialCategorias);
   const [filtroCategoria, setFiltroCategoria] = useState<number | "todas">("todas");
+  const [search, setSearch] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
   const [pendentesCount, setPendentesCount] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pendingImagesRef = useRef<PendingImage[]>([]);
@@ -211,6 +215,7 @@ export default function RecadosClient({
   );
 
   const resetForm = () => {
+    setFormOpen(false);
     setFormData({
       titulo: "",
       conteudo: "",
@@ -242,6 +247,7 @@ export default function RecadosClient({
           : [],
     );
     setEditingId(recado.id);
+    setFormOpen(true);
 
     const ids = recado.unidadeIds.length > 0 ? recado.unidadeIds : [recado.unidadeId];
     setFormData({
@@ -256,7 +262,11 @@ export default function RecadosClient({
       selected[id] = true;
     });
     setSelectedUnidades(selected);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleCreate = () => {
+    resetForm();
+    setFormOpen(true);
   };
 
   const handleDelete = async (id: number) => {
@@ -477,10 +487,36 @@ export default function RecadosClient({
     updatePendingImages(images.filter((_, itemIndex) => itemIndex !== index));
   };
 
-  const recadosVisiveis =
-    filtroCategoria === "todas"
-      ? recados
-      : recados.filter((r) => (r.categorias ?? []).some((c) => c.id === filtroCategoria));
+  const termoBusca = search
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+  const recadosVisiveis = recados.filter((recado) => {
+    const correspondeCategoria =
+      filtroCategoria === "todas" ||
+      (recado.categorias ?? []).some(
+        (categoria) => categoria.id === filtroCategoria,
+      );
+    const textoBusca = [
+      recado.titulo,
+      recado.conteudo,
+      ...(recado.categorias ?? []).map((categoria) => categoria.nome),
+      ...unidades
+        .filter((unidade) =>
+          recado.unidadeIds.length > 0
+            ? recado.unidadeIds.includes(unidade.id)
+            : unidade.id === recado.unidadeId,
+        )
+        .map((unidade) => unidade.nome),
+    ]
+      .join(" ")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+    return correspondeCategoria && textoBusca.includes(termoBusca);
+  });
 
   return (
     <>
@@ -518,7 +554,16 @@ export default function RecadosClient({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-start gap-2 shrink-0 sm:justify-end">
+            <Button
+              type="button"
+              onClick={handleCreate}
+              className="h-11 gap-2 rounded-xl bg-orange-600 px-5 text-sm font-bold text-white shadow-lg shadow-orange-600/25 hover:bg-orange-700"
+            >
+              <Plus className="h-4 w-4" />
+              Novo Recado
+            </Button>
+
             {(podeRevisarSolicitacoes || isSolicitante) && (
               <Button
                 type="button"
@@ -536,25 +581,29 @@ export default function RecadosClient({
                 )}
               </Button>
             )}
-            <div className="hidden sm:block opacity-80 dark:opacity-40">
-              <Image
-                src="/assets/images/icons/icons8-megaphone-preto.png"
-                alt="Icon megaphone"
-                width={42}
-                height={42}
-                className="dark:invert"
-              />
-            </div>
           </div>
         </div>
 
-        {/* Formulário de Criação/Edição */}
-        <section className="mb-8 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm dark:border-neutral-800/80 dark:bg-[#111a2d] sm:p-7">
+        {formOpen && (
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="recado-form-title"
+          >
+            <button
+              type="button"
+              aria-label="Fechar formulário de recado"
+              onClick={resetForm}
+              disabled={saving}
+              className="absolute inset-0 bg-black/50 backdrop-blur-md disabled:cursor-not-allowed"
+            />
+            <section className="relative z-10 mb-0 max-h-[92vh] w-full max-w-6xl overflow-y-auto rounded-2xl border border-gray-100 bg-white p-5 shadow-2xl dark:border-neutral-800/80 dark:bg-[#111a2d] sm:p-7">
           <div className="flex items-center justify-between border-b border-gray-100 dark:border-neutral-800/60 pb-4 mb-6">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
               <div>
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2 id="recado-form-title" className="text-lg font-bold text-gray-900 dark:text-white">
                   {editingId
                     ? isSolicitante ? "Solicitar Edição de Recado" : "Editar Recado Selecionado"
                     : isSolicitante ? "Solicitar Novo Comunicado" : "Escrever Novo Comunicado"}
@@ -565,17 +614,17 @@ export default function RecadosClient({
               </div>
             </div>
 
-            {editingId && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={resetForm}
-                className="rounded-xl text-xs font-semibold hover:bg-gray-150 dark:hover:bg-neutral-800 text-gray-500"
-              >
-                Cancelar Edição
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={resetForm}
+              disabled={saving}
+              aria-label="Fechar formulário de recado"
+              className="h-9 w-9 shrink-0 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </Button>
           </div>
 
           {isSolicitante && (
@@ -779,7 +828,17 @@ export default function RecadosClient({
               </div>
             </div>
 
-            <div className="flex justify-end border-t border-gray-100 dark:border-neutral-800/60 pt-4">
+            <div className="flex flex-col gap-3 border-t border-gray-100 pt-4 dark:border-neutral-800/60 sm:flex-row sm:justify-end">
+              {editingId && (
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={resetForm}
+                  className="h-10 w-full rounded-xl text-xs font-semibold sm:w-48 bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-500/10"
+                >
+                  Cancelar Edição
+                </Button>
+              )}
               <Button
                 type="submit"
                 disabled={saving}
@@ -793,56 +852,79 @@ export default function RecadosClient({
               </Button>
             </div>
           </form>
-        </section>
+            </section>
+          </div>
+        )}
 
         {/* Feed de Recados */}
         <div className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-1">
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-3 rounded-full bg-orange-500" />
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">Mural de Recados Ativos</h3>
-              <span className="text-xs text-gray-400">
-                {recadosVisiveis.length} de {recados.length}
-              </span>
+          <div className="space-y-3 px-1">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-1.5 h-3 rounded-full bg-orange-500" />
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">Mural de Recados Ativos</h3>
+                <span className="text-xs text-gray-400">
+                  {recadosVisiveis.length} de {recados.length}
+                </span>
+              </div>
+              <div className="relative w-full sm:max-w-sm">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Pesquisar recados..."
+                  aria-label="Pesquisar recados"
+                  className="h-10 rounded-xl border-gray-200 pl-9 text-sm dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 dark:text-white shadow-sm"
+                />
+              </div>
             </div>
 
-            {/* Filtro por categoria */}
             {categorias.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setFiltroCategoria("todas")}
                   aria-pressed={filtroCategoria === "todas"}
-                  className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors duration-200 ${filtroCategoria === "todas"
-                    ? "border-orange-300 bg-orange-50 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-400"
-                    : "border-gray-200 text-gray-500 hover:border-gray-300 dark:border-neutral-800 dark:text-gray-400"
-                    }`}
+                  className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    filtroCategoria === "todas"
+                      ? "border-orange-600 bg-orange-600 text-white"
+                      : "border-gray-200 text-gray-600 hover:border-orange-300 dark:border-neutral-800 dark:text-gray-400"
+                  }`}
                 >
                   Todas
                 </button>
 
-                {categorias.map((c) => {
-                  const ativa = filtroCategoria === c.id;
-                  const cores = categoriaCores(c.cor);
+                {categorias.map((categoria) => {
+                  const ativa = filtroCategoria === categoria.id;
+                  const cores = categoriaCores(categoria.cor);
 
                   return (
                     <button
-                      key={c.id}
+                      key={categoria.id}
                       type="button"
-                      onClick={() => setFiltroCategoria(c.id)}
+                      onClick={() => setFiltroCategoria(categoria.id)}
                       aria-pressed={ativa}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors duration-200 ${ativa
-                        ? ""
-                        : "border-gray-200 text-gray-500 hover:border-gray-300 dark:border-neutral-800 dark:text-gray-400"
-                        }`}
+                      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        ativa
+                          ? ""
+                          : "border-gray-200 text-gray-600 hover:border-gray-300 dark:border-neutral-800 dark:text-gray-400"
+                      }`}
                       style={
                         ativa
-                          ? { backgroundColor: cores.soft, color: cores.solid, borderColor: cores.border }
+                          ? {
+                              backgroundColor: cores.soft,
+                              color: cores.solid,
+                              borderColor: cores.border,
+                            }
                           : undefined
                       }
                     >
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: cores.solid }} />
-                      {c.nome}
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: cores.solid }}
+                      />
+                      {categoria.nome}
                     </button>
                   );
                 })}
@@ -854,12 +936,14 @@ export default function RecadosClient({
             <div className="text-center py-16 bg-white dark:bg-neutral-900/20 rounded-2xl border border-gray-100 dark:border-neutral-800/80">
               <Megaphone className="w-8 h-8 text-gray-300 dark:text-neutral-700 mx-auto mb-2" />
               <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">
-                {recados.length === 0 ? "Nenhum recado no mural" : "Nenhum recado nesta categoria"}
+                {recados.length === 0
+                  ? "Nenhum recado no mural"
+                  : "Nenhum recado encontrado"}
               </h4>
               <p className="text-xs text-gray-400 dark:text-gray-500 max-w-xs mx-auto mt-0.5">
                 {recados.length === 0
-                  ? "Crie o seu primeiro recado de aviso utilizando as ferramentas do formulário acima."
-                  : "Escolha outra categoria ou volte para \"Todas\"."}
+                  ? "Clique em “Novo Recado” para criar seu primeiro comunicado."
+                  : "Ajuste a pesquisa ou selecione outra categoria."}
               </p>
             </div>
           ) : (

@@ -303,6 +303,18 @@ export default function NoticiasSolicitacoesClient({
   }
 
   function renderizarImagem(solicitacao: Solicitacao) {
+    if (
+      solicitacao.status === "RECUSADO" ||
+      solicitacao.status === "CANCELADO"
+    ) {
+      return (
+        <p className="text-[10px] text-gray-400 flex items-center gap-1">
+          <ImageIcon className="w-3 h-3" />
+          Sem imagem
+        </p>
+      );
+    }
+
     if (solicitacao.tipo === "DELETE") {
       if (solicitacao.status === "APROVADO") {
         return (
@@ -337,11 +349,15 @@ export default function NoticiasSolicitacoesClient({
     }
 
     return (
-      <div className="grid w-full max-w-sm grid-cols-2 gap-2">
+      <div
+        className={`grid w-fit max-w-full gap-2 ${
+          imageKeys.length === 1 ? "grid-cols-1" : "grid-cols-2"
+        }`}
+      >
         {imageKeys.map((filename, index) => (
           <div
             key={filename}
-            className="aspect-video overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800"
+            className="w-40 aspect-video overflow-hidden rounded-xl border border-gray-200 dark:border-neutral-800"
           >
             <img
               src={imagemUrl(filename)}

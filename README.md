@@ -1,192 +1,166 @@
-Este é um projeto [Next.js](https://nextjs.org) criado com [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Ajuda Nova
 
-## Getting Started
+Portal interno de suporte e informação da empresa. O sistema reúne ferramentas
+de consulta para as unidades e uma área administrativa para gerenciar conteúdo,
+usuários e dados operacionais.
 
-Primeiro, execute o servidor de desenvolvimento:
+## Funcionalidades
 
-```bash
-npm run dev
-# ou
-yarn dev
-# ou
-pnpm dev
-# ou
-bun dev
-```
+- Consulta de ramais e endereços de e-mail por unidade; a área administrativa
+  permite importar e exportar esses dados.
+- Publicação de notícias e recados, com solicitações, categorias e auditoria.
+- Agenda de eventos e consulta ao histórico de alterações.
+- Administração de usuários, unidades e atribuição de papéis e permissões.
+- Guias de suporte para balanças, impressoras térmicas, leitores, Windows e
+  sistemas TanureSoft, além de uma página de links úteis.
+- Autenticação por e-mail e senha na área administrativa.
 
-Abra http://localhost:3000 no seu navegador para ver o resultado.
+## Tecnologias
 
-Você pode começar a editar a página modificando o arquivo pages/index.tsx.
-A página será atualizada automaticamente conforme você faz alterações no arquivo.
+- Next.js 16 com App Router, React 19 e TypeScript.
+- PostgreSQL com Prisma ORM 6.
+- Better Auth para autenticação.
+- Tailwind CSS e componentes Radix UI.
+- Docker Compose para execução e deploy no servidor.
 
-As rotas de API podem ser acessadas em http://localhost:3000/api/hello.
-Este endpoint pode ser editado no arquivo pages/api/hello.ts.
+## Requisitos
 
-O diretório pages/api é mapeado para /api/*.
-Os arquivos dentro deste diretório são tratados como rotas de API, em vez de páginas React.
+- Node.js 22 ou compatível com a versão usada pelo Dockerfile.
+- npm (o repositório inclui `package-lock.json`).
+- PostgreSQL acessível pela aplicação.
+- Docker e Docker Compose, caso vá executar ou publicar com containers.
 
-Este projeto utiliza next/font para otimizar e carregar automaticamente a fonte Geist, uma nova família tipográfica da Vercel.
+## Executar localmente
 
-##⚙️ Scripts de Automação (.bat e .exe)
+1. Instale as dependências:
 
-Este projeto possui scripts de automação que facilitam o processo de build, exportação e execução automática do site estático localmente.
+   ```bash
+   npm ci
+   ```
 
-### 🧩 atualizar-ajuda-nova.bat
-```bash
-@echo off
-setlocal
+2. Crie um arquivo `.env` na raiz e configure as variáveis necessárias:
 
-REM === Fecha o processo antigo (AjudaNova.exe ou python http.server) ===
-echo Finalizando processos antigos...
+   | Variável | Finalidade |
+   | --- | --- |
+   | `DATABASE_URL` | URL de conexão com o PostgreSQL, no formato `postgresql://usuario:senha@host:5432/banco`. |
+   | `BETTER_AUTH_SECRET` | Segredo forte e exclusivo usado pelo Better Auth. |
+   | `BETTER_AUTH_URL` | URL base da aplicação, por exemplo `http://localhost:3000`. |
+   | `NEXT_PUBLIC_APP_URL` | URL pública da aplicação usada na configuração do build. |
+   | `NEXT_PUBLIC_API_URL` | URL da API de autenticação; localmente, use `http://localhost:3000/admin/api/auth`. |
+   | `MEDIA_STORAGE_DIR` | Diretório para uploads. É opcional; por padrão, os arquivos ficam em `storage/uploads`. |
 
-taskkill /f /im python.exe >nul 2>&1
-taskkill /f /im AjudaNova.exe >nul 2>&1
+   O arquivo `.example.env` pode ser consultado como referência. Não reutilize
+   valores de exemplo em produção nem versione o `.env`.
 
-REM === Aguardar para garantir encerramento ===
-timeout /t 2 >nul
+3. Gere o cliente Prisma e aplique as migrations no banco de desenvolvimento:
 
-REM === Caminho do projeto ===
-cd /d C:\Users\kaue.santos\Desktop\ajuda-nova
+   ```bash
+   npm run db:generate
+   npm run db:migrate
+   ```
 
-REM === Limpar build antiga ===
-echo Limpando pasta out antiga...
-rmdir /s /q out
+   O Prisma pode solicitar um nome para a migration quando houver alterações
+   no schema. Para um banco que já tenha migrations versionadas, consulte
+   primeiro `npm run db:status`.
 
-REM === Build e export ===
-echo Gerando nova build...
-call npm run build
+4. Inicie o servidor:
 
-REM === Iniciar novamente ===
-echo Iniciando servidor estático...
-call npm run start-static
+   ```bash
+   npm run dev
+   ```
 
-echo Projeto atualizado e rodando em http://localhost:8000
-pause
-```
+   Acesse [http://localhost:3000](http://localhost:3000). A rota inicial
+   encaminha para o dashboard; a área de autenticação administrativa fica em
+   `/admin`.
 
-### 📝 O que ele faz:
+## Scripts disponíveis
 
-- Finaliza qualquer processo antigo (python.exe ou AjudaNova.exe).
-- Aguarda 2 segundos para garantir o encerramento.
-- Acessa a pasta do projeto (C:\Users\kaue.santos\Desktop\ajuda-nova).
-- Remove a pasta out da build antiga.
-- Gera uma nova build do projeto (npm run build).
-- Inicia o servidor estático (npm run start-static).
-- Exibe o link local do site: http://localhost:8000
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento na porta 3000. |
+| `npm run build` | Gera o build de produção do Next.js. |
+| `npm run start` | Inicia o build de produção na porta 5050. |
+| `npm run db:generate` | Gera o cliente Prisma. |
+| `npm run db:migrate` | Cria/aplica migrations em desenvolvimento (`prisma migrate dev`). |
+| `npm run db:status` | Mostra o estado das migrations. |
+| `npm run db:deploy` | Aplica migrations já versionadas (`prisma migrate deploy`). |
+| `npm run db:studio` | Abre o Prisma Studio. |
+| `npm run db:check:docker` | Verifica migrations e diferenças entre o schema e o banco usando Docker. |
+| `npm run db:deploy:docker` | Aplica migrations no banco usando Docker. |
 
+## Banco de dados e migrations
 
-### 🚀 iniciar-ajuda-nova.bat
-```bash
-@echo off
-cd /d C:\Users\kaue.santos\Desktop\ajuda-nova
-call npm run start-static
-```
+O PostgreSQL pode ser executado fora do Docker. Configure `DATABASE_URL` para
+um endereço acessível a partir do processo da aplicação. Dentro de um
+container, `localhost` aponta para o próprio container; se o banco estiver no
+mesmo host Docker, use `host.docker.internal` (o Compose configura o mapeamento
+necessário para Linux). Para um banco em outro servidor, use o hostname ou IP
+desse servidor e confirme que a porta está liberada e que o PostgreSQL aceita
+conexões do host Docker.
 
-### 📝 O que ele faz:
-
-Entra na pasta do projeto e inicia o servidor local estático.
-
-Ideal para iniciar o site rapidamente quando não há alterações no código.
-
-
-### 💻 Executável Automático (AjudaNova.exe)
-
-O arquivo:
-
-AjudaNova.exe
-
-
-foi criado a partir do script iniciar-ajuda-nova.bat, utilizando uma ferramenta de conversão de .bat para .exe
-(ex.: Bat To Exe Converter ou similar).
-
-Esse executável foi adicionado à pasta de inicialização do Windows (shell:startup), o que faz com que:
-
-O site inicie automaticamente toda vez que o computador é ligado ou reiniciado.
-
-O servidor local (http://localhost:8000) comece a funcionar em segundo plano sem abrir o terminal do CMD.
-
-
-### 🧭 Caminho da inicialização automática:
-
-Para acessar a pasta de inicialização:
-
-Pressione Win + R.
-
-Digite shell:startup e pressione Enter.
-
-Coloque o AjudaNova.exe dentro dessa pasta.
-
-
-### 🔄 Diferença entre os arquivos
-
-| 🗂️ **Arquivo** | 🧱 **Tipo** | 🧠 **Função** | ⚙️ **Quando usar** |
-|:---------------|:-----------:|:--------------|:-------------------|
-| `atualizar-ajuda-nova.bat` | `.bat` | Atualiza o projeto, recompila e reinicia o site | Quando há mudanças no código |
-| `iniciar-ajuda-nova.bat` | `.bat` | Apenas inicia o site existente | Quando só deseja rodar o site |
-| `AjudaNova.exe` | `.exe` | Versão automática que inicia o site ao ligar o PC | Quando quer execução em segundo plano |
-
-### Start PM2
-
-```bash
-    pm2 start pm2-site.js --name site-estatico
-
-    pm2 start server.js --name site-estatico
-    pm2 save
-    pm2 startup
-```
-
-## Banco PostgreSQL e Prisma
-
-O PostgreSQL pode continuar instalado no servidor, fora do Docker. O Compose
-executa as migrations em um container de tarefa (`migrate`) antes de iniciar o
-app; o banco não precisa estar em um container.
-
-### Configuração da conexão
-
-Configure `DATABASE_URL` no `.env` com o endereço do PostgreSQL acessível a
-partir do host Docker. `localhost` dentro de um container aponta para o próprio
-container, não para o servidor do banco. Se o PostgreSQL estiver no mesmo host
-Docker, use `host.docker.internal` (o Compose já inclui o mapeamento necessário
-para Linux); se estiver em outro servidor, use o hostname ou IP desse servidor.
-Confirme também que a porta está liberada e que o PostgreSQL aceita conexões do
-host Docker.
-
-### Verificar antes de atualizar
-
-```bash
-npm run db:check:docker
-```
-
-O comando verifica o histórico de migrations do Prisma e compara o schema do
-`prisma/schema.prisma` com o banco configurado. Ele não modifica o banco. Se
-houver migrations pendentes, alterações fora do Prisma ou falha de conexão, o
-comando termina com erro para que o problema seja investigado.
-
-### Criar migrations e atualizar o servidor
-
-Em desenvolvimento, crie uma migration a partir da alteração em
-`prisma/schema.prisma` e versione os arquivos gerados:
+Para criar uma migration durante o desenvolvimento, altere
+`prisma/schema.prisma` e execute:
 
 ```bash
 npm run db:migrate -- --name nome_da_mudanca
 ```
 
-Depois de revisar e enviar a migration ao repositório, faça backup do banco de
-produção. No servidor, atualize o `compose.yml` com esta configuração e continue
-usando os comandos de deploy atuais:
+Revise e versione os arquivos criados em `prisma/migrations`. Antes de aplicar
+migrations em produção:
+
+1. Faça backup do banco.
+2. Confirme a `DATABASE_URL` e revise as migrations.
+3. Atualize a imagem e recrie o serviço da aplicação:
+
+   ```bash
+   docker compose -p ajuda-nova pull app
+   docker compose -p ajuda-nova up -d --force-recreate app
+   ```
+
+O serviço `app` depende da conclusão bem-sucedida do serviço `migrate`, que
+executa `prisma migrate deploy` antes de iniciar a aplicação. Se a migration
+falhar, consulte os logs:
 
 ```bash
-docker compose -p ajuda-nova pull app
-docker compose -p ajuda-nova up -d --force-recreate app
+docker compose -p ajuda-nova logs migrate
 ```
 
-O segundo comando inicia primeiro o serviço `migrate` e só inicia o app se
-`prisma migrate deploy` concluir com sucesso. A imagem de migrations é a mesma
-do app, então inclui o schema e as migrations publicados no deploy. Se a
-migration falhar, o app não sobe; consulte os logs com
-`docker compose -p ajuda-nova logs migrate`.
+`npm run db:check:docker` executa verificações sem alterar o banco.
+`npm run db:deploy:docker` altera o banco e deve ser usado somente após revisar
+as migrations e confirmar a conexão. **Não execute `prisma migrate reset` em
+produção.**
 
-`npm run db:check:docker` executa verificações sem alterar o banco. Para aplicar
-migrations manualmente, `npm run db:deploy:docker` altera o banco e deve ser
-executado apenas após revisar as migrations e confirmar a `DATABASE_URL`. Não
-use `prisma migrate reset` em produção.
+## Execução com Docker Compose
+
+O `compose.yml` publica a aplicação na porta 5050 do host e mantém o PostgreSQL
+externo aos containers. Configure as variáveis do `.env` antes de iniciar:
+
+```bash
+docker compose up -d --build
+```
+
+A aplicação fica disponível em `http://localhost:5050`. O Compose também
+configura o serviço de backup do PostgreSQL; ele depende das variáveis
+`PGHOST`, `PGPORT`, `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD`.
+Os uploads devem permanecer em armazenamento persistente: no Compose, o
+diretório `./uploads` do host é montado no caminho definido por
+`MEDIA_STORAGE_DIR` (por padrão, `/app/storage/uploads`).
+
+## Estrutura do projeto
+
+```text
+src/
+  app/          páginas, layouts e rotas da aplicação e da API
+  components/   componentes de interface reutilizáveis
+  lib/          autenticação, permissões, Prisma e utilitários
+  types/        tipos compartilhados
+prisma/
+  schema.prisma modelo do banco de dados
+  migrations/   migrations versionadas
+scripts/        scripts auxiliares de administração
+public/         arquivos estáticos
+```
+
+As páginas e rotas seguem o App Router do Next.js. A API administrativa está
+organizada em `src/app/admin/api`; páginas públicas e guias ficam em rotas como
+`/ramais`, `/emails`, `/noticias`, `/recados` e `/agenda`.

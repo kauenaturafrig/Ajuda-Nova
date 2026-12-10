@@ -205,6 +205,9 @@ export async function PUT(
               revisorNome:
                 user.name || "Desconhecido",
               motivoRecusa: motivo,
+              imagem: null,
+              imagens: [],
+              imagensNovas: [],
             },
           },
         );
@@ -297,6 +300,11 @@ export async function PUT(
             solicitacao.id,
           solicitadoPor:
             solicitacao.solicitanteNome,
+          solicitadoPorId:
+            solicitacao.solicitanteId,
+          aprovadoPor:
+            user.name || "Desconhecido",
+          aprovadoPorId: user.id,
         },
       );
     }
@@ -387,6 +395,11 @@ export async function PUT(
             solicitacao.id,
           solicitadoPor:
             solicitacao.solicitanteNome,
+          solicitadoPorId:
+            solicitacao.solicitanteId,
+          aprovadoPor:
+            user.name || "Desconhecido",
+          aprovadoPorId: user.id,
         },
       );
     }
@@ -425,6 +438,11 @@ export async function PUT(
               solicitacao.id,
             solicitadoPor:
               solicitacao.solicitanteNome,
+            solicitadoPorId:
+              solicitacao.solicitanteId,
+            aprovadoPor:
+              user.name || "Desconhecido",
+            aprovadoPorId: user.id,
           },
         );
 
@@ -556,6 +574,9 @@ export async function DELETE(
       },
       data: {
         status: "CANCELADO",
+        imagem: null,
+        imagens: [],
+        imagensNovas: [],
       },
     });
 
