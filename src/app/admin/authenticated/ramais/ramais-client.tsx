@@ -1,7 +1,7 @@
 // src/app/admin/authenticated/ramais/ramais-client.tsx
 "use client";
 
-import { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "../../../../components/ui/input";
 import { Button } from "../../../../components/ui/button";
@@ -17,6 +17,7 @@ import {
   Edit2,
   PhoneCall,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 
 import type { AppUserRole } from "@/src/types/user";
@@ -72,8 +73,7 @@ export default function RamaisClient({
   const [editingId, setEditingId] = useState<
     number | null
   >(null);
-
-  const formRef = useRef<HTMLDivElement>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const [formErrors, setFormErrors] = useState({
     numero: "",
@@ -300,6 +300,7 @@ export default function RamaisClient({
 
   const startEdit = (ramal: Ramal) => {
     setEditingId(ramal.id);
+    setFormOpen(true);
 
     setFormRamal({
       id: ramal.id,
@@ -309,19 +310,44 @@ export default function RamaisClient({
       unidadeId: ramal.unidadeId,
     });
 
-    setTimeout(() => {
-      formRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }, 0);
+    setFormErrors({
+      numero: "",
+      nome: "",
+      setor: "",
+      unidadeId: "",
+    });
+  };
+
+  const startCreate = () => {
+    setEditingId(null);
+    setFormRamal({
+      id: null,
+      numero: "",
+      nome: "",
+      setor: "",
+      unidadeId: "",
+    });
+    setFormErrors({
+      numero: "",
+      nome: "",
+      setor: "",
+      unidadeId: "",
+    });
+    setFormOpen(true);
   };
 
   const cancelEdit = () => {
     setEditingId(null);
+    setFormOpen(false);
 
     setFormRamal({
       id: null,
+      numero: "",
+      nome: "",
+      setor: "",
+      unidadeId: "",
+    });
+    setFormErrors({
       numero: "",
       nome: "",
       setor: "",
@@ -395,6 +421,15 @@ export default function RamaisClient({
 
           <div className="flex flex-wrap items-center gap-2.5 pl-12 md:pl-0">
             <Button
+              type="button"
+              onClick={startCreate}
+              className="gap-2 rounded-xl bg-amber-500 text-xs text-white shadow-sm hover:bg-amber-600"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Novo Ramal
+            </Button>
+
+            <Button
               variant="outline"
               onClick={async () => {
                 const res = await fetch(
@@ -439,16 +474,27 @@ export default function RamaisClient({
         </div>
 
         <div className="grid grid-cols-1 gap-6">
-          <section
-            className="bg-white dark:bg-neutral-900/40 rounded-2xl border border-gray-100 dark:border-neutral-800/80 p-6 shadow-sm"
-            ref={formRef}
-          >
+          {formOpen && (
+            <div
+              className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="ramal-form-title"
+            >
+              <button
+                type="button"
+                aria-label="Fechar formulário de ramal"
+                onClick={cancelEdit}
+                disabled={creating || !!savingId}
+                className="absolute inset-0 bg-black/50 backdrop-blur-md disabled:cursor-not-allowed"
+              />
+              <section className="relative z-10 max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-gray-100 bg-white p-6 shadow-2xl dark:border-neutral-800/80 dark:bg-neutral-900">
             <div className="flex items-center justify-between border-b border-gray-100 dark:border-neutral-800/60 pb-4 mb-6">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
 
                 <div>
-                  <h2 className="text-base font-bold text-gray-900 dark:text-white">
+                  <h2 id="ramal-form-title" className="text-base font-bold text-gray-900 dark:text-white">
                     {editingId
                       ? "Editar Ramal Selecionado"
                       : "Adicionar Novo Ramal"}
@@ -460,18 +506,17 @@ export default function RamaisClient({
                 </div>
               </div>
 
-              {editingId && (
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={cancelEdit}
-                  disabled={!!savingId}
-                  className="rounded-xl text-xs font-semibold"
-                >
-                  Cancelar Edição
-                </Button>
-              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={cancelEdit}
+                disabled={creating || !!savingId}
+                aria-label="Fechar formulário de ramal"
+                className="h-9 w-9 shrink-0 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-neutral-800 dark:hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-start">
@@ -623,7 +668,9 @@ export default function RamaisClient({
                 </Button>
               </div>
             </div>
-          </section>
+              </section>
+            </div>
+          )}
 
           <section className="bg-white dark:bg-neutral-900/40 rounded-2xl border border-gray-100 dark:border-neutral-800/80 p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">

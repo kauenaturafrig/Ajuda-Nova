@@ -56,6 +56,34 @@ function isValidJsonValue(
   );
 }
 
+function getSolicitationUsers(audit: Audit) {
+  if (
+    !isValidJsonValue(audit.dadosNovos) ||
+    Array.isArray(audit.dadosNovos)
+  ) {
+    return null;
+  }
+
+  const data = audit.dadosNovos;
+  const solicitante =
+    typeof data.solicitadoPor === "string"
+      ? data.solicitadoPor
+      : null;
+  const aprovador =
+    typeof data.aprovadoPor === "string"
+      ? data.aprovadoPor
+      : null;
+
+  if (!solicitante) {
+    return null;
+  }
+
+  return {
+    solicitante,
+    aprovador: aprovador || audit.userNome,
+  };
+}
+
 export default function AuditoriaClient({
   audits,
 }: Props) {
@@ -123,10 +151,39 @@ export default function AuditoriaClient({
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
-                  <span className="inline-flex items-center gap-2">
-                    <UserRound className="h-4 w-4 text-gray-400" />
-                    <span className="font-medium text-gray-700 dark:text-gray-200">{audit.userNome}</span>
-                  </span>
+                  {(() => {
+                    const users = getSolicitationUsers(audit);
+                    if (users) {
+                      return (
+                        <>
+                          <span className="inline-flex items-center gap-2">
+                            <UserRound className="h-4 w-4 text-gray-400" />
+                            <span>
+                              Solicitado por{" "}
+                              <span className="font-medium text-gray-700 dark:text-gray-200">
+                                {users.solicitante}
+                              </span>
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-2">
+                            <UserRound className="h-4 w-4 text-gray-400" />
+                            <span>
+                              Aprovado por{" "}
+                              <span className="font-medium text-gray-700 dark:text-gray-200">
+                                {users.aprovador}
+                              </span>
+                            </span>
+                          </span>
+                        </>
+                      );
+                    }
+                    return (
+                      <span className="inline-flex items-center gap-2">
+                        <UserRound className="h-4 w-4 text-gray-400" />
+                        <span className="font-medium text-gray-700 dark:text-gray-200">{audit.userNome}</span>
+                      </span>
+                    );
+                  })()}
                   <span className="inline-flex items-center gap-2">
                     <CalendarClock className="h-4 w-4 text-gray-400" />
                     {new Date(audit.createdAt).toLocaleString("pt-BR")}
