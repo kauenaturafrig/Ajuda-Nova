@@ -1,4 +1,4 @@
-# Ajuda Nova
+# Intranet Corporativa
 
 Portal interno de suporte e informação da empresa. O sistema reúne ferramentas
 de consulta para as unidades e uma área administrativa para gerenciar conteúdo,
