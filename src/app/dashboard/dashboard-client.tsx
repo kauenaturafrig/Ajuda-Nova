@@ -11,8 +11,9 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Search, Bell, ArrowRight } from "lucide-react";
+import { Search, Bell, ArrowRight, Check, CircleAlert } from "lucide-react";
 import { categoriaCores } from "@/src/lib/categoria-cor";
+import { sistemasDisponiveis } from "../links-uteis/sistemas-data";
 
 /* ---------- Tipos ---------- */
 
@@ -358,9 +359,19 @@ type SearchItem = {
   kind: string;
   href: string;
   external?: boolean;
+  copyValue?: string;
+  searchText?: string;
 };
 
-function GlobalSearch({ ramais }: { ramais: RamalItem[] }) {
+function GlobalSearch({
+  ramais,
+  copyRamal,
+  unidadeId,
+}: {
+  ramais: RamalItem[];
+  copyRamal: (numero: string) => void;
+  unidadeId: number | null;
+}) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -371,15 +382,19 @@ function GlobalSearch({ ramais }: { ramais: RamalItem[] }) {
 
   const items = useMemo<SearchItem[]>(
     () => [
-      ...sistemas
-        .filter((s) => !!s.url && s.url !== "-" && !s.url.startsWith("-/"))
+      ...sistemasDisponiveis
+        .filter(
+          ({ unidades }) =>
+            !unidades || (unidadeId !== null && unidades.includes(unidadeId)),
+        )
         .map((s) => ({
           key: `s-${s.name}`,
           label: s.name,
-          hint: s.subtitle,
+          hint: "Acesso ao sistema",
           kind: "Sistema",
           href: s.url,
-          external: !s.url.startsWith("/"),
+          external: true,
+          searchText: s.searchTerms.join(" "),
         })),
       ...paginas.map((p) => ({
         key: `p-${p.href}`,
@@ -401,9 +416,10 @@ function GlobalSearch({ ramais }: { ramais: RamalItem[] }) {
         hint: `${r.setor ? `${r.setor} · ` : ""}${r.numero}`,
         kind: "Ramal",
         href: `/ramais?busca=${encodeURIComponent(r.nome)}`,
+        copyValue: r.numero,
       })),
     ],
-    [ramais],
+    [copyRamal, ramais, unidadeId],
   );
 
   const results = useMemo<SearchItem[]>(() => {
@@ -412,7 +428,11 @@ function GlobalSearch({ ramais }: { ramais: RamalItem[] }) {
     if (!t) return [];
 
     const found = items
-      .filter((i) => normalize(`${i.label} ${i.hint} ${i.kind}`).includes(t))
+      .filter((i) =>
+        normalize(`${i.label} ${i.hint} ${i.kind} ${i.searchText ?? ""}`).includes(
+          t,
+        ),
+      )
       .slice(0, 6);
 
     found.push({
@@ -454,7 +474,9 @@ function GlobalSearch({ ramais }: { ramais: RamalItem[] }) {
     setOpen(false);
     setTerm("");
 
-    if (item.external) {
+    if (item.copyValue !== undefined) {
+      copyRamal(item.copyValue);
+    } else if (item.external) {
       window.open(item.href, "_blank", "noopener,noreferrer");
     } else {
       router.push(item.href);
@@ -550,14 +572,22 @@ function TopBar({
   now,
   recadosNovos,
   ramais,
+  copyRamal,
+  unidadeId,
 }: {
   now: Date | null;
   recadosNovos: number;
   ramais: RamalItem[];
+  copyRamal: (numero: string) => void;
+  unidadeId: number | null;
 }) {
   return (
     <div className="flex shrink-0 items-center justify-between gap-4">
-      <GlobalSearch ramais={ramais} />
+      <GlobalSearch
+        ramais={ramais}
+        copyRamal={copyRamal}
+        unidadeId={unidadeId}
+      />
 
       <div className="flex shrink-0 items-center gap-3">
         <p
@@ -1015,11 +1045,12 @@ function AgendaCard({
 function RamaisCard({
   ramais,
   temUnidade,
+  copyRamal,
 }: {
   ramais: RamalItem[];
   temUnidade: boolean;
+  copyRamal: (numero: string) => void;
 }) {
-  const router = useRouter();
   const [term, setTerm] = useState("");
 
   const lista = useMemo(() => {
@@ -1035,8 +1066,7 @@ function RamaisCard({
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const t = term.trim();
-    router.push(t ? `/ramais?busca=${encodeURIComponent(t)}` : "/ramais");
+    if (term.trim() && lista[0]) copyRamal(lista[0].numero);
   }
 
   return (
@@ -1071,9 +1101,12 @@ function RamaisCard({
         <ul className="divide-y divide-dashed divide-gray-200 dark:divide-neutral-800 [@media(min-width:1024px)_and_(max-height:600px)]:min-h-0 [@media(min-width:1024px)_and_(max-height:600px)]:flex-1 [@media(min-width:1024px)_and_(max-height:600px)]:overflow-y-auto">
           {lista.map((r) => (
             <li key={r.id}>
-              <Link
-                href={`/ramais?busca=${encodeURIComponent(r.nome)}`}
-                className="group -mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1 transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-neutral-500/60 sm:py-1.5 [@media(max-height:800px)]:py-1"
+              <button
+                type="button"
+                onClick={() => copyRamal(r.numero)}
+                title={`Copiar ramal ${r.numero}`}
+                aria-label={`Copiar ramal ${r.numero} de ${r.nome}`}
+                className="group -mx-2 flex w-full items-center justify-between gap-3 rounded-lg px-2 py-1 text-left transition-colors duration-200 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-neutral-500/60 sm:py-1.5 [@media(max-height:800px)]:py-1"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">
@@ -1089,7 +1122,7 @@ function RamaisCard({
                 <span className="shrink-0 rounded-lg bg-gray-100 px-2.5 py-1 font-mono text-xs text-gray-600 transition-colors duration-200 group-hover:bg-emerald-100 group-hover:text-emerald-700 dark:bg-neutral-800 dark:text-gray-300 dark:group-hover:bg-emerald-500/10 dark:group-hover:text-emerald-400">
                   {r.numero}
                 </span>
-              </Link>
+              </button>
             </li>
           ))}
         </ul>
@@ -1182,15 +1215,59 @@ export default function DashboardPage({
   unidadeId,
 }: Props) {
   const now = useNow();
+  const [copyNotice, setCopyNotice] = useState<{
+    message: string;
+    error: boolean;
+  } | null>(null);
   const temUnidade = unidadeId !== null;
   const temAniversariantes = aniversariantes.length > 0;
+
+  useEffect(() => {
+    if (!copyNotice) return;
+    const timer = window.setTimeout(() => setCopyNotice(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [copyNotice]);
+
+  async function copyRamal(numero: string) {
+    try {
+      if ("clipboard" in navigator) {
+        await navigator.clipboard.writeText(numero);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = numero;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        document.body.appendChild(textarea);
+        let copied = false;
+        try {
+          textarea.select();
+          copied = document.execCommand("copy");
+        } finally {
+          document.body.removeChild(textarea);
+        }
+        if (!copied) throw new Error("Falha ao copiar o ramal.");
+      }
+      setCopyNotice({ message: `Ramal ${numero} copiado`, error: false });
+    } catch {
+      setCopyNotice({
+        message: "Não foi possível copiar o ramal.",
+        error: true,
+      });
+    }
+  }
 
   return (
     // Em telas grandes ocupa exatamente a altura da janela (sem scroll).
     // Se a janela for muito baixa, a página rola normalmente em vez de cortar.
     <div className="flex min-h-dvh flex-col px-4 py-4 sm:px-6 lg:h-dvh lg:min-h-0 lg:px-8 lg:py-2 [@media(max-height:800px)]:py-1">
       <div className="mx-auto flex min-h-0 w-full flex-1 flex-col gap-3 [@media(max-height:800px)]:gap-2 [@media(min-width:1024px)_and_(max-height:600px)]:gap-1">
-        <TopBar now={now} recadosNovos={recadosNovos} ramais={ramais} />
+        <TopBar
+          now={now}
+          recadosNovos={recadosNovos}
+          ramais={ramais}
+          copyRamal={copyRamal}
+          unidadeId={unidadeId}
+        />
 
         <Greeting
           now={now}
@@ -1213,11 +1290,33 @@ export default function DashboardPage({
           }`}
         >
           <AgendaCard eventos={eventos} now={now} />
-          <RamaisCard ramais={ramais} temUnidade={temUnidade} />
+          <RamaisCard
+            ramais={ramais}
+            temUnidade={temUnidade}
+            copyRamal={copyRamal}
+          />
           {temAniversariantes && (
             <AniversariantesCard aniversariantes={aniversariantes} now={now} />
           )}
         </div>
+      </div>
+      <div
+        role={copyNotice?.error ? "alert" : "status"}
+        aria-live={copyNotice?.error ? "assertive" : "polite"}
+        className={`fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-300 sm:left-auto sm:right-6 sm:translate-x-0 ${
+          copyNotice
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-3 opacity-0"
+        } ${
+          copyNotice?.error ? "bg-red-600" : "bg-emerald-600"
+        }`}
+      >
+        {copyNotice?.error ? (
+          <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+        ) : (
+          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+        )}
+        {copyNotice?.message ?? ""}
       </div>
     </div>
   );
