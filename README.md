@@ -113,8 +113,8 @@ migrations em produção:
 3. Atualize a imagem e recrie o serviço da aplicação:
 
    ```bash
-   docker compose -p ajuda-nova pull app
-   docker compose -p ajuda-nova up -d --force-recreate app
+   docker compose -p intranet-corporativa pull app
+   docker compose -p intranet-corporativa up -d --force-recreate app
    ```
 
 O serviço `app` depende da conclusão bem-sucedida do serviço `migrate`, que
@@ -122,7 +122,7 @@ executa `prisma migrate deploy` antes de iniciar a aplicação. Se a migration
 falhar, consulte os logs:
 
 ```bash
-docker compose -p ajuda-nova logs migrate
+docker compose -p intranet-corporativa logs migrate
 ```
 
 `npm run db:check:docker` executa verificações sem alterar o banco.
